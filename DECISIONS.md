@@ -290,6 +290,33 @@ M4 and M5 will implement stage-based job tracking and schema-validated AI adapte
 
 ---
 
+### D-021 — Official Visual Direction: Spatial Studio (Direction B)
+
+**Status:** Approved  
+**Date:** 2026-12-18
+
+**Context:**  
+M1 requires selecting a cohesive, completely new visual identity from the explored prototypes before building the application shell and design system.
+
+**Decision:**  
+Adopt **Direction B — Spatial Studio** as the official visual direction for VisualStudy 2.0:
+- Precision canvas-first layout with dot-grid diagram canvas.
+- Compact left command rail (`56px` on desktop, responsive on narrow viewports).
+- Collapsible right-hand inspector drawer for Source Trace, textbook explanations, and Coverage.
+- Crisp neutral surfaces with cobalt accent and accessible light/dark semantic tokens.
+- Minimal animations and zero decorative gradients or glassmorphism.
+
+**Alternatives:**  
+Direction A (Editorial Notebook) and Direction C (Modular Study Deck).
+
+**Reasoning:**  
+Maximizes canvas space for visual learning and future diagram editing while keeping textbook explanations, source references, and coverage one click away.
+
+**Consequences:**  
+M1 design tokens, reusable UI components, and the application shell will implement Spatial Studio across both light and dark themes.
+
+---
+
 ## 6. Decision-Making Rules
 
 When considering a new decision:

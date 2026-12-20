@@ -1,8 +1,8 @@
 # TASKS.md
 # VisualStudy 2.0 — Development Task Tracker
 
-**Project status:** M0 Foundation complete (awaiting M1 start)  
-**Current milestone:** M0 — Project Foundation (Completed)  
+**Project status:** M1 complete (ready for M2)  
+**Current milestone:** M1 — Application Shell and Design System (Completed)  
 **Primary development agent:** Antigravity
 
 ---
@@ -83,28 +83,28 @@ The documentation being complete does not mean the corresponding application fea
 
 ### Tasks
 
-- [ ] Explore distinct visual design directions.
-- [ ] Present design concepts for user approval.
-- [ ] Establish design tokens.
-- [ ] Implement typography and spacing.
-- [ ] Build reusable UI components.
-- [ ] Build application navigation.
-- [ ] Build dashboard layout.
-- [ ] Implement light mode.
-- [ ] Implement dark mode.
-- [ ] Implement loading states.
-- [ ] Implement empty states.
-- [ ] Implement error states.
-- [ ] Test responsive behavior.
-- [ ] Verify UI performance.
+- [x] Explore distinct visual design directions.
+- [x] Present design concepts for user approval.
+- [x] Establish design tokens.
+- [x] Implement typography and spacing.
+- [x] Build reusable UI components.
+- [x] Build application navigation.
+- [x] Build dashboard layout.
+- [x] Implement light mode.
+- [x] Implement dark mode.
+- [x] Implement loading states.
+- [x] Implement empty states.
+- [x] Implement error states.
+- [x] Test responsive behavior.
+- [x] Verify UI performance.
 
 **Acceptance criteria:**
-- [ ] Approved design is implemented.
-- [ ] Both themes work consistently.
-- [ ] No major visual inconsistencies.
-- [ ] Navigation works.
-- [ ] Components are reusable.
-- [ ] No unnecessary performance problems.
+- [x] Approved design is implemented.
+- [x] Both themes work consistently.
+- [x] No major visual inconsistencies.
+- [x] Navigation works.
+- [x] Components are reusable.
+- [x] No unnecessary performance problems.
 
 ---
 

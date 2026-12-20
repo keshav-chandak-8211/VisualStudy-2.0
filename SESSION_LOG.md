@@ -245,6 +245,69 @@ Complete M0 repository inspection, architecture review, dependency & tooling set
 
 ---
 
+### Session 002 — M1 Design Exploration & Prototypes
+
+**Date:** 2026-12-18  
+**Agent:** Antigravity  
+**Milestone:** M1  
+**Git branch:** master  
+**Git commit:** a630f9c (base M0)  
+
+#### Objective
+Explore 3 distinct visual directions for VisualStudy 2.0 with runnable light/dark prototypes before selecting and applying the final design system.
+
+#### Work completed
+- Created shared CBSE Class 10 Science prototype data (`src/components/prototypes/prototype-data.ts`).
+- Built 3 distinct interactive prototype directions (`editorial-notebook.tsx`, `spatial-studio.tsx`, `modular-deck.tsx`) each supporting Dashboard, Learning Workspace, UI Kit, and Light/Dark modes.
+- Added `/prototypes` gallery route (`src/app/prototypes/page.tsx`) and linked it from `src/app/page.tsx`.
+- Verified in browser at `1440x900` in both Light and Dark modes, captured screenshots, and fixed Light Mode theme-button contrast on `/prototypes`.
+
+#### Verification
+- `pnpm.cmd typecheck`: Passed.
+- `pnpm.cmd lint`: Passed.
+- `pnpm.cmd build`: Passed.
+- Browser verification (`http://localhost:3000/prototypes`): HTTP 200, zero console/page errors, Light/Dark switching and view switching verified.
+
+#### Next steps
+1. Wait for user approval of the preferred visual direction (or hybrid adjustments).
+2. Implement the approved design tokens, light/dark themes, reusable components, and application shell for M1.
+
+---
+
+### Session 003 — M1 Application Shell & Design System (Spatial Studio)
+
+**Date:** 2026-12-18  
+**Agent:** Antigravity  
+**Milestone:** M1  
+**Git branch:** master  
+**Git commit:** Pending M1 checkpoint  
+
+#### Objective
+Implement the approved **Direction B — Spatial Studio** visual identity, centralized light/dark design tokens, reusable UI primitives, compact navigation shell, and collapsible inspector.
+
+#### Work completed
+- Recorded `D-021` in `DECISIONS.md` adopting Spatial Studio.
+- Added centralized Light & Dark CSS design tokens and `.spatial-dot-grid` in `src/app/globals.css`.
+- Implemented `ThemeProvider` (using `useSyncExternalStore`) and `ThemeToggle`, plus synchronous pre-paint theme initialization in `src/app/layout.tsx`.
+- Built reusable UI components in `src/components/ui/` (`Button`, `Card`, `Badge`, `LoadingState`, `EmptyState`, `ErrorState`).
+- Built `AppShell` (`src/components/layout/app-shell.tsx`) with compact `56px` left command rail and `CollapsibleInspector` (`src/components/layout/collapsible-inspector.tsx`) with `Source Trace` and `Coverage` tabs.
+- Implemented Dashboard (`src/app/page.tsx`) and Learning Workspace (`src/app/workspace/page.tsx`).
+- Added unit and component tests in `src/tests/ui-components.test.tsx`, `src/tests/workspace-shell.test.tsx`, and `src/tests/home.test.tsx`.
+
+#### Verification
+- `pnpm.cmd format:check`: Passed.
+- `pnpm.cmd typecheck`: Passed.
+- `pnpm.cmd lint`: Passed.
+- `pnpm.cmd test`: Passed (4 test files, 10 tests).
+- `pnpm.cmd build`: Passed (`/`, `/workspace`, `/prototypes`).
+- Browser verification: Verified `/` and `/workspace` at `1440x900` and `1024x768` in Light & Dark modes with zero console errors and zero horizontal overflow; fixed initial theme hydration sync and badge wrapping.
+
+#### Next steps
+1. Create M1 Git checkpoint and push (requires Git identity or user commit).
+2. Begin **M2 — Authentication and Cloud Infrastructure** (Supabase Auth, PostgreSQL schema, SQL migrations, Row Level Security, and private Storage).
+
+---
+
 ## 8. Maintenance Rules
 
 - Add new sessions at the end.

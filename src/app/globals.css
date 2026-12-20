@@ -1,27 +1,90 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Spatial Studio — Light Theme Tokens */
+  --vs-bg: #f5f7fa;
+  --vs-surface: #ffffff;
+  --vs-surface-muted: #edf0f5;
+  --vs-text: #111827;
+  --vs-text-muted: #4b5563;
+  --vs-border: #d8dee6;
+  --vs-accent: #2563eb;
+  --vs-accent-hover: #1d4ed8;
+  --vs-accent-foreground: #ffffff;
+  --vs-accent-soft: #e8f0fe;
+  --vs-canvas-dot: #d3dae4;
+
+  /* Semantic Status Tokens */
+  --vs-success-text: #15803d;
+  --vs-success-bg: #e8f7ee;
+  --vs-warn-text: #b45309;
+  --vs-warn-bg: #fef3c7;
+  --vs-danger-text: #b91c1c;
+  --vs-danger-bg: #fee2e2;
+
+  /* Typography */
+  --vs-font-sans:
+    ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --vs-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.dark {
+  /* Spatial Studio — Dark Theme Tokens */
+  --vs-bg: #0e1116;
+  --vs-surface: #161b22;
+  --vs-surface-muted: #11151c;
+  --vs-text: #e6edf3;
+  --vs-text-muted: #8b949e;
+  --vs-border: #2a313c;
+  --vs-accent: #3b82f6;
+  --vs-accent-hover: #60a5fa;
+  --vs-accent-foreground: #ffffff;
+  --vs-accent-soft: #17253b;
+  --vs-canvas-dot: #222934;
+
+  /* Semantic Status Tokens */
+  --vs-success-text: #4ade80;
+  --vs-success-bg: #132a1e;
+  --vs-warn-text: #fbbf24;
+  --vs-warn-bg: #2b2212;
+  --vs-danger-text: #f87171;
+  --vs-danger-bg: #2e1719;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans:
-    ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-background: var(--vs-bg);
+  --color-surface: var(--vs-surface);
+  --color-surface-muted: var(--vs-surface-muted);
+  --color-foreground: var(--vs-text);
+  --color-muted: var(--vs-text-muted);
+  --color-border: var(--vs-border);
+  --color-accent: var(--vs-accent);
+  --color-accent-hover: var(--vs-accent-hover);
+  --color-accent-foreground: var(--vs-accent-foreground);
+  --color-accent-soft: var(--vs-accent-soft);
+  --font-sans: var(--vs-font-sans);
+  --font-mono: var(--vs-font-mono);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans);
+  background-color: var(--vs-bg);
+  color: var(--vs-text);
+  font-family: var(--vs-font-sans);
+}
+
+.spatial-dot-grid {
+  background-color: var(--vs-bg);
+  background-image: radial-gradient(var(--vs-canvas-dot) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -1,12 +1,22 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
-import HomePage from "@/app/page";
+import { describe, expect, it, vi } from "vitest";
+import DashboardPage from "@/app/page";
+import { ThemeProvider } from "@/components/shared/theme-provider";
 
-describe("HomePage", () => {
-  it("renders the M0 foundation heading", () => {
-    render(<HomePage />);
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/",
+}));
 
-    expect(screen.getByRole("heading", { name: "VisualStudy 2.0" })).toBeInTheDocument();
-    expect(screen.getByText(/Milestone M0/i)).toBeInTheDocument();
+describe("DashboardPage", () => {
+  it("renders the Spatial Studio dashboard and workspaces", () => {
+    render(
+      <ThemeProvider>
+        <DashboardPage />
+      </ThemeProvider>
+    );
+
+    expect(screen.getByRole("heading", { name: "Workspaces" })).toBeInTheDocument();
+    expect(screen.getByText("Class 10 — Biology")).toBeInTheDocument();
+    expect(screen.getByRole("navigation", { name: "Primary navigation" })).toBeInTheDocument();
   });
 });
