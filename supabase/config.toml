@@ -1,0 +1,27 @@
+[project]
+
+[supabase]
+supabase_url = "${NEXT_PUBLIC_SUPABASE_URL}"
+supabase_anon_key = "${NEXT_PUBLIC_SUPABASE_ANON_KEY}"
+
+[database]
+extension = ["pgcrypto"]
+schema = "public"
+
+[api]
+enabled = true
+max_body_size = "100mb"
+
+[auth]
+enabled = true
+site_url = "${NEXT_PUBLIC_APP_URL}"
+additional_redirect_urls = []
+
+[storage]
+enabled = true
+
+[realtime]
+enabled = false
+
+[edge_runtime]
+disable = true

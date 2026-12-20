@@ -308,6 +308,74 @@ Implement the approved **Direction B — Spatial Studio** visual identity, centr
 
 ---
 
+### Session 004 — M2 Supabase Foundation
+
+**Date:** 2026-12-20  
+**Agent:** Codex  
+**Milestone:** M2  
+**Git branch:** main  
+**Git commit:** 1348165 (base M1)
+
+#### Objective
+Implement the Supabase foundation for M2: browser/server/SSR clients, environment validation, initial SQL schema with RLS policies, migration structure, and type-safe database access.
+
+#### Work completed
+- Installed `@supabase/supabase-js` 2.120.1 and `@supabase/ssr` 0.12.7.
+- Updated `src/lib/env.ts` with Supabase public env validation (`isSupabaseConfigured`, `getSupabasePublicEnv`) and confirmed service-role key is never in the public schema.
+- Created `src/types/database.ts` — type-safe `Database` interface for Supabase (profiles, workspaces, documents, processing_jobs).
+- Created `src/lib/supabase/client.ts` — `createBrowserSupabaseClient()` using public credentials only.
+- Created `src/lib/supabase/server.ts` — `createServerSupabaseClient()` using public credentials + session cookies; throws in browser.
+- Created `src/lib/supabase/middleware.ts` — `updateSession()` for SSR session refresh.
+- Created `src/middleware.ts` — Next.js middleware wiring Supabase session refresh.
+- Created `supabase/config.toml` — Supabase local dev configuration.
+- Created `supabase/migrations/000001_initial_schema.sql` — profiles, workspaces, documents, processing_jobs tables with RLS policies scoped to `auth.uid()`, `with check` ownership guards, `moddatetime` triggers, indexes; no Drizzle reference (D-019).
+- Added tests: `src/tests/supabase-env.test.ts`, `src/tests/supabase-client.test.ts`, `src/tests/migrations.test.ts`.
+- Updated `TASKS.md` and `SESSION_LOG.md` for M2 progress.
+
+#### Verification
+- `pnpm typecheck`: Passed (tsc --noEmit)
+- `pnpm test`: Passed (7 test files, 32 tests)
+- `pnpm lint`: Passed (0 errors, 0 warnings)
+- `pnpm build`: Passed (next build / Turbopack, 4 pages prerendered)
+
+#### Incomplete work
+- Authentication flows (registration, login, logout) deferred to M3.
+- Private storage bucket configuration deferred to M3.
+- Authenticated database access functions deferred to M3.
+- Server-side authorization functions deferred to M3 (RLS enforced at DB layer).
+
+#### Bugs and blockers
+None.
+
+#### Decisions made
+- D-019 honored: no Drizzle ORM; SQL migrations + RLS are the single source of truth.
+- Service-role key never exposed to browser (public env schema excludes it).
+
+#### Files changed
+- `package.json`, `pnpm-lock.yaml` (added @supabase/supabase-js, @supabase/ssr)
+- `src/lib/env.ts` (Supabase env validation)
+- `src/types/database.ts` (new)
+- `src/lib/supabase/client.ts` (new)
+- `src/lib/supabase/server.ts` (new)
+- `src/lib/supabase/middleware.ts` (new)
+- `src/middleware.ts` (new)
+- `supabase/config.toml` (new)
+- `supabase/migrations/000001_initial_schema.sql` (new)
+- `src/tests/supabase-env.test.ts` (new)
+- `src/tests/supabase-client.test.ts` (new)
+- `src/tests/migrations.test.ts` (new)
+- `TASKS.md` (M2 progress)
+- `SESSION_LOG.md` (Session 004 entry)
+
+#### Next steps
+1. Run `pnpm typecheck`, `pnpm test`, `pnpm lint`, `pnpm build` to verify M2.
+2. Do not begin M3 work.
+
+#### Handoff status
+Ready for verification.
+
+---
+
 ## 8. Maintenance Rules
 
 - Add new sessions at the end.

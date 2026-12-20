@@ -19,6 +19,60 @@ const serverEnvSchema = publicEnvSchema.extend({
 export type PublicEnv = z.infer<typeof publicEnvSchema>;
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
 
+export interface SupabasePublicEnv {
+  url: string;
+  anonKey: string;
+}
+
+/**
+ * Returns true when both public Supabase environment variables are present
+ * and pass schema validation.
+ */
+export function isSupabaseConfigured(
+  input: Record<string, string | undefined> = {
+    NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
+    NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
+    NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+  }
+): boolean {
+  const result = publicEnvSchema.safeParse({
+    NEXT_PUBLIC_APP_URL: input.NEXT_PUBLIC_APP_URL || undefined,
+    NEXT_PUBLIC_SUPABASE_URL: input.NEXT_PUBLIC_SUPABASE_URL,
+    NEXT_PUBLIC_SUPABASE_ANON_KEY: input.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+  });
+
+  if (!result.success) {
+    return false;
+  }
+
+  return Boolean(result.data.NEXT_PUBLIC_SUPABASE_URL && result.data.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+}
+
+/**
+ * Parses and requires the public Supabase URL and anon key.
+ * Throws a clear configuration error if either value is missing or invalid.
+ */
+export function getSupabasePublicEnv(
+  input: Record<string, string | undefined> = {
+    NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
+    NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
+    NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+  }
+): SupabasePublicEnv {
+  const parsed = parsePublicEnv(input);
+
+  if (!parsed.NEXT_PUBLIC_SUPABASE_URL || !parsed.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+    throw new Error(
+      "Supabase is not configured. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY in .env.local."
+    );
+  }
+
+  return {
+    url: parsed.NEXT_PUBLIC_SUPABASE_URL,
+    anonKey: parsed.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+  };
+}
+
 /**
  * Parses and validates public environment variables safe for client usage.
  */

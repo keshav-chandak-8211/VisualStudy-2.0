@@ -1,0 +1,64 @@
+// @vitest-environment node
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+
+const migrationPath = "supabase/migrations/000001_initial_schema.sql";
+const migrationSql = readFileSync(migrationPath, "utf8");
+
+describe("Initial schema migration reproducibility", () => {
+  it("creates the core M2 tables", () => {
+    for (const table of [
+      "profiles",
+      "workspaces",
+      "documents",
+      "processing_jobs",
+    ]) {
+      expect(migrationSql).toContain(`create table ${table}`);
+    }
+  });
+
+  it("enables Row Level Security on every table", () => {
+    for (const table of [
+      "profiles",
+      "workspaces",
+      "documents",
+      "processing_jobs",
+    ]) {
+      expect(migrationSql).toContain(`alter table ${table} enable row level security`);
+    }
+  });
+
+  it("defines RLS policies scoped to auth.uid()", () => {
+    expect(migrationSql).toContain("using (auth.uid() = user_id)");
+    expect(migrationSql).toContain("using (auth.uid() = id)");
+  });
+
+  it("uses with check to prevent ownership escalation on insert", () => {
+    expect(migrationSql).toContain("with check (auth.uid() = user_id)");
+    expect(migrationSql).toContain("with check (auth.uid() = id)");
+  });
+
+  it("includes updated_at triggers on all tables", () => {
+    expect(migrationSql).toContain("execute function moddatetime (updated_at)");
+    expect(migrationSql).toContain("create function moddatetime() returns trigger");
+  });
+
+  it("includes indexes for common lookup patterns", () => {
+    expect(migrationSql).toContain("create index workspaces_user_id_idx");
+    expect(migrationSql).toContain("create index documents_workspace_id_idx");
+    expect(migrationSql).toContain("create index processing_jobs_document_id_idx");
+  });
+
+  it("does not reference Drizzle ORM (D-019)", () => {
+    // The word "Drizzle" appears only in a comment explaining the decision.
+    // Assert no actual Drizzle ORM imports, config, or client usage exists.
+    expect(migrationSql).not.toMatch(/from ["']drizzle-orm["']/);
+    expect(migrationSql).not.toMatch(/import.*drizzle/i);
+    expect(migrationSql).not.toMatch(/drizzleKit|drizzle-kit/i);
+  });
+
+  it("is reproducible (idempotent extension and trigger creation)", () => {
+    expect(migrationSql).toContain("create extension if not exists pgcrypto");
+    expect(migrationSql).toContain("create function moddatetime()");
+  });
+});

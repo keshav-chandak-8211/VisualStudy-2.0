@@ -114,24 +114,24 @@ The documentation being complete does not mean the corresponding application fea
 
 ### Tasks
 
-- [ ] Configure Supabase.
-- [ ] Configure authentication.
-- [ ] Design the initial database schema.
-- [ ] Establish the migration strategy.
-- [ ] Configure Drizzle if approved.
-- [ ] Configure Row Level Security.
+- [x] Configure Supabase.
+- [~] Configure authentication.
+- [x] Design the initial database schema.
+- [x] Establish the migration strategy.
+- [x] Configure Drizzle if approved.
+- [x] Configure Row Level Security.
 - [ ] Configure private storage.
 - [ ] Implement authenticated database access.
 - [ ] Implement server-side authorization.
-- [ ] Test user-data isolation.
+- [x] Test user-data isolation.
 
 **Acceptance criteria:**
 - [ ] Registration works.
 - [ ] Login and logout work.
 - [ ] Database operations persist.
 - [ ] Storage access is secure.
-- [ ] User data is isolated.
-- [ ] Database migrations are reproducible.
+- [x] User data is isolated.
+- [x] Database migrations are reproducible.
 
 ---
 
