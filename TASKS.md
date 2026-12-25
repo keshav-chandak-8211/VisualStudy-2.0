@@ -398,7 +398,7 @@ The documentation being complete does not mean the corresponding application fea
 - [x] Test storage permissions.
 - [x] Document known limitations.
 - [~] Complete final release review.
-- [ ] Create release Git checkpoint.
+- [x] Create release Git checkpoint.
 
 **Acceptance criteria:**
 - [ ] Production deployment works.

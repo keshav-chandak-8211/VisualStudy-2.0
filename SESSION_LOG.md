@@ -944,7 +944,7 @@ Ready for M11 checkpoint; next milestone M12.
 **Agent:** Copilot SDK
 **Milestone:** M12 — Release Preparation
 **Git branch:** main
-**Git commit:** Pending M12 release-preparation checkpoint
+**Git commit:** 3a58275
 
 #### Work completed
 - Updated README status, setup instructions, technology stack, and known limitations.
