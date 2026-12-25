@@ -127,3 +127,24 @@ describe("Live verification support migrations", () => {
     expect(sql).toContain("text/plain");
   });
 });
+
+describe("M9 active recall migration", () => {
+  const sql = readFileSync("supabase/migrations/000009_active_recall.sql", "utf8");
+
+  it("creates recall sessions and attempts", () => {
+    expect(sql).toContain("create table recall_sessions");
+    expect(sql).toContain("create table recall_attempts");
+  });
+
+  it("stores question and answer evidence", () => {
+    expect(sql).toContain("missing_points jsonb");
+    expect(sql).toContain("source_ref jsonb");
+    expect(sql).toContain("attempt_number integer");
+  });
+
+  it("enables RLS for recall ownership", () => {
+    expect(sql).toContain("alter table recall_sessions enable row level security");
+    expect(sql).toContain("alter table recall_attempts enable row level security");
+    expect(sql).toContain("using (auth.uid() = user_id)");
+  });
+});

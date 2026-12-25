@@ -1,8 +1,8 @@
 # TASKS.md
 # VisualStudy 2.0 — Development Task Tracker
 
-**Project status:** M8 implementation complete (coverage verification)  
-**Current milestone:** M9 — Active Recall (Not Started)  
+**Project status:** M9 implementation complete (active recall)  
+**Current milestone:** M10 — Progress and Learning Experience (Not Started)  
 **Primary development agent:** Antigravity
 
 ---
@@ -309,24 +309,26 @@ The documentation being complete does not mean the corresponding application fea
 
 ### Tasks
 
-- [ ] Implement definition questions.
-- [ ] Implement concept questions.
-- [ ] Implement process questions.
-- [ ] Implement relationship questions.
-- [ ] Implement diagram reconstruction exercises.
-- [ ] Implement semantic answer evaluation.
-- [ ] Identify missing marking points.
-- [ ] Provide corrective feedback.
-- [ ] Implement answer retries.
-- [ ] Store recall attempts.
+- [x] Implement definition questions.
+- [x] Implement concept questions.
+- [x] Implement process questions.
+- [x] Implement relationship questions.
+- [x] Implement diagram reconstruction exercises.
+- [x] Implement semantic answer evaluation.
+- [x] Identify missing marking points.
+- [x] Provide corrective feedback.
+- [x] Implement answer retries.
+- [x] Store recall attempts.
 
 **Acceptance criteria:**
-- [ ] Questions reflect source material.
-- [ ] Valid paraphrasing is accepted.
-- [ ] Important terminology is preserved.
-- [ ] Incorrect concepts are identified.
-- [ ] Feedback is useful.
-- [ ] Progress persists.
+- [x] Questions reflect source material.
+- [x] Valid paraphrasing is accepted.
+- [x] Important terminology is preserved.
+- [x] Incorrect concepts are identified.
+- [x] Feedback is useful.
+- [x] Progress persists.
+
+**Pending validation:** Real-provider semantic answer evaluation and real-provider coverage accuracy remain unverified; mock/deterministic evaluation is not production AI validation.
 
 ---
 

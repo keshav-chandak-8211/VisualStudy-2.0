@@ -25,8 +25,8 @@ Never report a feature as complete merely because an agent claims to have implem
 ## 2. Current Project State
 
 **Project:** VisualStudy 2.0  
-**Development status:** M8 implementation complete — Coverage Verification implemented  
-**Current milestone:** M9 — Active Recall (Not Started)  
+**Development status:** M9 implementation complete — Active Recall implemented  
+**Current milestone:** M10 — Progress and Learning Experience (Not Started)  
 **Initial development agent:** Antigravity  
 **Next planned agent:** Codex  
 **Optional agent:** Cline
@@ -843,6 +843,37 @@ Ready for checkpoint; live M8 persistence verification pending environment.
 
 #### Handoff status
 Ready for checkpoint after final tests and build.
+
+---
+### Session 011 — M9 Active Recall
+
+**Date:** 2026-12-25
+**Agent:** Copilot SDK
+**Milestone:** M9 — Active Recall
+**Git branch:** main
+**Git commit:** Pending M9 checkpoint
+
+#### Work completed
+- Added migration `000009_active_recall.sql` with RLS-protected recall sessions and attempts.
+- Added source-derived definition, concept, process, relationship, and diagram-reconstruction questions.
+- Added deterministic semantic-style answer evaluation, missing marking points, corrective feedback, retries, and persisted scoring.
+- Added recall session and attempt APIs and `/recall` workspace UI.
+- Added recall and migration tests.
+
+#### Verification
+- `pnpm typecheck`: Passed.
+- `pnpm test`: 202 tests passed across 23 test files.
+- `pnpm lint`: Passed with 56 existing warnings and no errors.
+- `pnpm build`: Passed; `/recall` and recall APIs compile.
+- Remote migration `000009` applied; no migrations remain pending.
+- Remote RLS flags verified for `recall_sessions` and `recall_attempts`.
+
+#### Pending validation
+- Real-provider semantic answer evaluation remains unverified.
+- Real-provider coverage accuracy remains unverified from M8.
+
+#### Handoff status
+Ready for M9 checkpoint; next milestone M10.
 
 ---
 ## 8. Maintenance Rules

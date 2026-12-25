@@ -24,6 +24,13 @@ export type VisualType =
 
 export type CoverageStatus = "covered" | "partial" | "missing";
 
+export type RecallQuestionType =
+  | "definition"
+  | "concept"
+  | "process"
+  | "relationship"
+  | "diagram-reconstruction";
+
 export interface Database {
   public: {
     Tables: {
@@ -730,6 +737,96 @@ export interface Database {
           evidence?: Json;
           source_ref?: Json;
           score?: number;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      recall_sessions: {
+        Row: {
+          id: string;
+          user_id: string;
+          workspace_id: string | null;
+          document_id: string | null;
+          status: "active" | "completed";
+          question_count: number;
+          average_score: number;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          workspace_id?: string | null;
+          document_id?: string | null;
+          status?: "active" | "completed";
+          question_count?: number;
+          average_score?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          workspace_id?: string | null;
+          document_id?: string | null;
+          status?: "active" | "completed";
+          question_count?: number;
+          average_score?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      recall_attempts: {
+        Row: {
+          id: string;
+          session_id: string;
+          user_id: string;
+          concept_id: string | null;
+          question_type: RecallQuestionType;
+          prompt: string;
+          expected_answer: string;
+          answer: string;
+          missing_points: Json;
+          feedback: string;
+          score: number;
+          correct: boolean;
+          source_ref: Json;
+          attempt_number: number;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          session_id: string;
+          user_id: string;
+          concept_id?: string | null;
+          question_type: RecallQuestionType;
+          prompt: string;
+          expected_answer: string;
+          answer: string;
+          missing_points: Json;
+          feedback: string;
+          score: number;
+          correct: boolean;
+          source_ref: Json;
+          attempt_number?: number;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          session_id?: string;
+          user_id?: string;
+          concept_id?: string | null;
+          question_type?: RecallQuestionType;
+          prompt?: string;
+          expected_answer?: string;
+          answer?: string;
+          missing_points?: Json;
+          feedback?: string;
+          score?: number;
+          correct?: boolean;
+          source_ref?: Json;
+          attempt_number?: number;
           created_at?: string;
         };
         Relationships: [];

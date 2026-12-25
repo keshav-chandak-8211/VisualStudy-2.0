@@ -15,6 +15,7 @@ interface NavItem {
 const NAV_ITEMS: NavItem[] = [
   { href: "/", label: "Workspaces", symbol: "▤" },
   { href: "/workspace", label: "Study Canvas", symbol: "◈" },
+  { href: "/recall", label: "Active Recall", symbol: "↺" },
 ];
 
 interface AppShellProps {

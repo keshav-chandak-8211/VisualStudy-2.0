@@ -70,3 +70,4 @@ export {
 } from "./document-concept-relationships";
 export * from "./diagrams";
 export * from "./coverage";
+export * from "./recall";
