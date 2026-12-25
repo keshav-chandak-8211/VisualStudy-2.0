@@ -272,15 +272,15 @@ The documentation being complete does not mean the corresponding application fea
 - [x] Implement connections.
 - [x] Implement style editing.
 - [x] Implement undo and redo.
-- [~] Implement saving.
-- [~] Implement version recovery.
+- [x] Implement saving.
+- [x] Implement version recovery.
 
 **Acceptance criteria:**
 - [x] Editing works reliably.
-- [~] Changes persist after reload.
+- [x] Changes persist after reload.
 - [x] Undo and redo work.
 - [x] Educational relationships remain intact.
-- [~] Previous versions can be recovered where supported.
+- [x] Previous versions can be recovered where supported.
 
 ---
 

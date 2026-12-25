@@ -31,4 +31,12 @@ describe("Storage bucket migration", () => {
   it("limits file size to 100 MB", () => {
     expect(migrationSql).toContain("104857600");
   });
+
+  it("allows extracted text artifacts in the private bucket", () => {
+    const migrationSql = readFileSync(
+      "supabase/migrations/000008_allow_extracted_text_storage.sql",
+      "utf8",
+    );
+    expect(migrationSql).toContain("text/plain");
+  });
 });

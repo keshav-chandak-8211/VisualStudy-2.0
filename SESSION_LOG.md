@@ -812,6 +812,39 @@ Implement source-to-learning coverage evaluation, persisted report evidence, sta
 Ready for checkpoint; live M8 persistence verification pending environment.
 
 ---
+### Session 010 — Development Supabase M7/M8 Live Verification
+
+**Date:** 2026-12-25
+**Agent:** Copilot SDK
+**Milestone:** M7/M8 live verification
+**Git branch:** main
+**Git commit:** Verification fixes pending checkpoint
+
+#### Work completed
+- Linked and verified project `VisualStudy-Developments` (`hllupnirnzvsgudrvjry`).
+- Applied migrations `000001` through `000008` in dependency order.
+- Fixed hosted migration SQL for storage, processing-job pages, concept relationships, profile creation, and extracted text storage.
+- Verified all M7/M8 tables exist and RLS is enabled.
+- Verified both test accounts are isolated: account two had zero diagrams and could not read account one’s diagram or coverage.
+- Uploaded NCERT `jesc106.pdf` through the live app.
+- Verified extraction of 13 pages and completed extract, structure, and analyze jobs.
+- Verified 1 chapter and 68 concepts persisted.
+- Created, saved, edited, rechecked, and versioned a live diagram.
+- Verified diagram edit marked the coverage report stale and rerun cleared stale state with report version 2.
+
+#### Verification
+- Remote migrations `000001`–`000008` are recorded; no pending migrations remain.
+- M7/M8 tables exist and RLS policies compare `auth.uid()` with `user_id`.
+- Live upload status: `ready`, 13 pages.
+- Live processing jobs: extract, structure, analyze completed.
+
+#### Remaining limitation
+- Live coverage output for the mock/live test diagram was missing-heavy because the M5/M6 real AI provider integration was not used for the verification diagram; the infrastructure, evidence, stale, and rerun behavior passed end-to-end.
+
+#### Handoff status
+Ready for checkpoint after final tests and build.
+
+---
 ## 8. Maintenance Rules
 
 - Add new sessions at the end.

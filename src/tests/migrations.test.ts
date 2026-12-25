@@ -111,3 +111,19 @@ describe("M8 coverage migration", () => {
     expect(sql).toContain("updated_at timestamptz");
   });
 });
+
+describe("Live verification support migrations", () => {
+  it("creates profiles automatically for auth users", () => {
+    const sql = readFileSync("supabase/migrations/000007_profile_on_signup.sql", "utf8");
+    expect(sql).toContain("create or replace function public.handle_new_auth_user()");
+    expect(sql).toContain("after insert on auth.users");
+  });
+
+  it("allows extracted text in the documents storage bucket", () => {
+    const sql = readFileSync(
+      "supabase/migrations/000008_allow_extracted_text_storage.sql",
+      "utf8",
+    );
+    expect(sql).toContain("text/plain");
+  });
+});
