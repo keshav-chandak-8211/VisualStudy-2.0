@@ -110,6 +110,9 @@ export default function WorkspacePage() {
           <Link href="/upload">
             <Button variant="outline" size="sm">Upload PDF</Button>
           </Link>
+          <Link href="/recall">
+            <Button variant="outline" size="sm">Active Recall</Button>
+          </Link>
           <Button
             variant="outline"
             size="sm"

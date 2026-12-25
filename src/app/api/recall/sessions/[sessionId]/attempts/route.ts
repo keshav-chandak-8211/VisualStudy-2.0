@@ -3,6 +3,7 @@ import { requireAuth } from "@/lib/supabase/auth";
 import { getRecallSession, listRecallAttempts, recordRecallAttempt } from "@/lib/db/recall";
 import { evaluateRecallAnswer, type RecallQuestion } from "@/lib/recall/engine";
 import type { RecallQuestionType } from "@/types/database";
+import { recordLearningActivity } from "@/lib/db/learning-activity";
 
 export async function GET(
   _request: Request,
@@ -57,6 +58,13 @@ export async function POST(
     sourceRef: question.sourceRef,
   });
   if (result.error) return NextResponse.json({ error: result.error }, { status: 500 });
+  await recordLearningActivity(user.id, {
+    workspaceId: owned.data.workspace_id,
+    documentId: owned.data.document_id,
+    activityType: "recall",
+    title: "Practised active recall",
+    detail: `${Math.round(evaluation.score * 100)}% score`,
+  });
   return NextResponse.json({
     attempt: result.data,
     score: evaluation.score,

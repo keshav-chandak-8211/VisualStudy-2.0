@@ -3,6 +3,7 @@ import { requireAuth } from "@/lib/supabase/auth";
 import { getDiagram, saveDiagramVersion } from "@/lib/db/diagrams";
 import { DiagramSchema } from "@/lib/visual/schemas";
 import type { Json } from "@/types/database";
+import { recordLearningActivity } from "@/lib/db/learning-activity";
 
 export async function GET(
   _request: Request,
@@ -35,5 +36,12 @@ export async function PATCH(
     typeof body.label === "string" ? body.label : undefined,
   );
   if (result.error) return NextResponse.json({ error: result.error }, { status: 500 });
+  if (!result.data) return NextResponse.json({ error: "Diagram save returned no data." }, { status: 500 });
+  await recordLearningActivity(user.id, {
+    workspaceId: result.data.workspace_id,
+    documentId: result.data.document_id,
+    activityType: "visual-edit",
+    title: "Saved a diagram version",
+  });
   return NextResponse.json({ diagram: result.data });
 }

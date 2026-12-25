@@ -6,6 +6,7 @@ import { createCoverageReport, getLatestCoverageReport } from "@/lib/db/coverage
 import { evaluateCoverage } from "@/lib/visual/coverage";
 import { DiagramSchema } from "@/lib/visual/schemas";
 import type { CoverageStatus } from "@/types/database";
+import { recordLearningActivity } from "@/lib/db/learning-activity";
 
 export async function GET(
   _request: Request,
@@ -101,5 +102,12 @@ export async function POST(
   );
 
   if (saved.error) return NextResponse.json({ error: saved.error }, { status: 500 });
+  await recordLearningActivity(user.id, {
+    workspaceId: diagramResult.data.workspace_id,
+    documentId,
+    activityType: "coverage-check",
+    title: "Ran coverage check",
+    detail: report.summary,
+  });
   return NextResponse.json({ report: saved.data, summary: report.summary, findings: report.findings });
 }

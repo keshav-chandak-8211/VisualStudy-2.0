@@ -1,8 +1,8 @@
 # TASKS.md
 # VisualStudy 2.0 — Development Task Tracker
 
-**Project status:** M9 implementation complete (active recall)  
-**Current milestone:** M10 — Progress and Learning Experience (Not Started)  
+**Project status:** M10 implementation complete (progress and learning experience)  
+**Current milestone:** M11 — Reliability, Security and Performance (Not Started)  
 **Primary development agent:** Antigravity
 
 ---
@@ -336,19 +336,21 @@ The documentation being complete does not mean the corresponding application fea
 
 ### Tasks
 
-- [ ] Implement chapter progress.
-- [ ] Implement coverage summaries.
-- [ ] Implement recall progress.
-- [ ] Implement learning activity tracking.
-- [ ] Improve navigation between learning features.
-- [ ] Implement useful revision indicators.
-- [ ] Evaluate spaced repetition.
+- [x] Implement chapter progress.
+- [x] Implement coverage summaries.
+- [x] Implement recall progress.
+- [x] Implement learning activity tracking.
+- [x] Improve navigation between learning features.
+- [x] Implement useful revision indicators.
+- [x] Evaluate spaced repetition.
 
 **Acceptance criteria:**
-- [ ] Progress reflects actual activity.
-- [ ] Information persists.
-- [ ] Revision indicators are meaningful.
-- [ ] No misleading progress calculations.
+- [x] Progress reflects actual activity.
+- [x] Information persists.
+- [x] Revision indicators are meaningful.
+- [x] No misleading progress calculations.
+
+**Note:** Spaced repetition is deferred until recall behavior has real-provider validation and sufficient attempt history.
 
 ---
 

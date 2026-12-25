@@ -31,6 +31,8 @@ export type RecallQuestionType =
   | "relationship"
   | "diagram-reconstruction";
 
+export type LearningActivityType = "upload" | "visual-edit" | "coverage-check" | "recall";
+
 export interface Database {
   public: {
     Tables: {
@@ -828,6 +830,81 @@ export interface Database {
           source_ref?: Json;
           attempt_number?: number;
           created_at?: string;
+        };
+        Relationships: [];
+      };
+      learning_activity: {
+        Row: {
+          id: string;
+          user_id: string;
+          workspace_id: string | null;
+          document_id: string | null;
+          activity_type: LearningActivityType;
+          title: string;
+          detail: string | null;
+          occurred_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          workspace_id?: string | null;
+          document_id?: string | null;
+          activity_type: LearningActivityType;
+          title: string;
+          detail?: string | null;
+          occurred_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          workspace_id?: string | null;
+          document_id?: string | null;
+          activity_type?: LearningActivityType;
+          title?: string;
+          detail?: string | null;
+          occurred_at?: string;
+        };
+        Relationships: [];
+      };
+      chapter_progress: {
+        Row: {
+          id: string;
+          user_id: string;
+          workspace_id: string | null;
+          document_id: string;
+          chapter_id: string | null;
+          chapter_status: "processing" | "ready" | "needs-revision";
+          coverage_percent: number;
+          recall_average: number;
+          recall_attempt_count: number;
+          last_activity_at: string | null;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          workspace_id?: string | null;
+          document_id: string;
+          chapter_id?: string | null;
+          chapter_status?: "processing" | "ready" | "needs-revision";
+          coverage_percent?: number;
+          recall_average?: number;
+          recall_attempt_count?: number;
+          last_activity_at?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          workspace_id?: string | null;
+          document_id?: string;
+          chapter_id?: string | null;
+          chapter_status?: "processing" | "ready" | "needs-revision";
+          coverage_percent?: number;
+          recall_average?: number;
+          recall_attempt_count?: number;
+          last_activity_at?: string | null;
+          updated_at?: string;
         };
         Relationships: [];
       };

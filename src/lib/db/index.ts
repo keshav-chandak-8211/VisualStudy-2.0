@@ -71,3 +71,5 @@ export {
 export * from "./diagrams";
 export * from "./coverage";
 export * from "./recall";
+export * from "./progress";
+export * from "./learning-activity";

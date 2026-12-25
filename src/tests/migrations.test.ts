@@ -148,3 +148,27 @@ describe("M9 active recall migration", () => {
     expect(sql).toContain("using (auth.uid() = user_id)");
   });
 });
+
+describe("M10 progress migration", () => {
+  const sql = readFileSync(
+    "supabase/migrations/000010_progress_learning_activity.sql",
+    "utf8",
+  );
+
+  it("creates progress and activity tables", () => {
+    expect(sql).toContain("create table learning_activity");
+    expect(sql).toContain("create table chapter_progress");
+  });
+
+  it("stores bounded progress metrics", () => {
+    expect(sql).toContain("coverage_percent integer");
+    expect(sql).toContain("recall_average real");
+    expect(sql).toContain("needs-revision");
+  });
+
+  it("enables RLS for progress ownership", () => {
+    expect(sql).toContain("alter table learning_activity enable row level security");
+    expect(sql).toContain("alter table chapter_progress enable row level security");
+    expect(sql).toContain("using (auth.uid() = user_id)");
+  });
+});

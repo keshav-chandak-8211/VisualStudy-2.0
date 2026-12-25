@@ -25,8 +25,8 @@ Never report a feature as complete merely because an agent claims to have implem
 ## 2. Current Project State
 
 **Project:** VisualStudy 2.0  
-**Development status:** M9 implementation complete — Active Recall implemented  
-**Current milestone:** M10 — Progress and Learning Experience (Not Started)  
+**Development status:** M10 implementation complete — Progress and Learning Experience implemented  
+**Current milestone:** M11 — Reliability, Security and Performance (Not Started)  
 **Initial development agent:** Antigravity  
 **Next planned agent:** Codex  
 **Optional agent:** Cline
@@ -874,6 +874,38 @@ Ready for checkpoint after final tests and build.
 
 #### Handoff status
 Ready for M9 checkpoint; next milestone M10.
+
+---
+### Session 012 — M10 Progress and Learning Experience
+
+**Date:** 2026-12-25
+**Agent:** Copilot SDK
+**Milestone:** M10 — Progress and Learning Experience
+**Git branch:** main
+**Git commit:** Pending M10 checkpoint
+
+#### Work completed
+- Added migration `000010_progress_learning_activity.sql` for learning activity and chapter progress.
+- Added persisted activity recording for uploads, diagram saves, coverage checks, and recall attempts.
+- Added `/api/progress` with document, coverage, recall, revision, and recent-activity summaries.
+- Added dashboard chapter progress and revision indicators.
+- Added Active Recall navigation to the workspace.
+- Evaluated spaced repetition and deferred scheduling until recall validation is sufficient.
+
+#### Verification
+- `pnpm typecheck`: Passed.
+- `pnpm test`: 209 tests passed across 24 test files.
+- `pnpm lint`: Passed with 56 existing warnings and no errors.
+- `pnpm build`: Passed; `/api/progress` compiled.
+- Migration `000010` applied remotely; no migrations remain pending.
+- Remote RLS flags verified for `learning_activity` and `chapter_progress`.
+
+#### Pending validation
+- Real-provider coverage accuracy remains unverified.
+- Real-provider semantic answer evaluation remains unverified.
+
+#### Handoff status
+Ready for M10 checkpoint; next milestone M11.
 
 ---
 ## 8. Maintenance Rules

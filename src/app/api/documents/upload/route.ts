@@ -1,0 +1,60 @@
+import { NextResponse } from "next/server";
+import { requireAuth } from "@/lib/supabase/auth";
+import { processDocument } from "@/lib/pdf/pipeline";
+import { recordLearningActivity } from "@/lib/db/learning-activity";
+
+/**
+ * POST /api/documents/upload — uploads a PDF and starts the processing pipeline.
+ *
+ * Expects multipart/form-data with:
+ *   - file: the PDF file
+ *   - workspaceId: the workspace to associate the document with
+ *   - title: document title
+ */
+export async function POST(request: Request) {
+  const user = await requireAuth();
+  if (!user) {
+    return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
+  }
+
+  const formData = await request.formData();
+  const file = formData.get("file") as File | null;
+  const workspaceId = formData.get("workspaceId") as string | null;
+  const title = formData.get("title") as string | null;
+
+  if (!file) {
+    return NextResponse.json({ error: "No file provided." }, { status: 400 });
+  }
+  if (!workspaceId) {
+    return NextResponse.json({ error: "workspaceId is required." }, { status: 400 });
+  }
+  if (!title) {
+    return NextResponse.json({ error: "title is required." }, { status: 400 });
+  }
+
+  const result = await processDocument({
+    userId: user.id,
+    workspaceId,
+    file,
+    title,
+  });
+
+  if (!result.success) {
+    return NextResponse.json(
+      { error: result.error ?? "Processing failed." },
+      { status: 500 },
+    );
+  }
+
+  await recordLearningActivity(user.id, {
+    workspaceId,
+    documentId: result.documentId,
+    activityType: "upload",
+    title: `Uploaded ${title}`,
+  });
+
+  return NextResponse.json({
+    success: true,
+    documentId: result.documentId,
+  });
+}
