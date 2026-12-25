@@ -25,8 +25,8 @@ Never report a feature as complete merely because an agent claims to have implem
 ## 2. Current Project State
 
 **Project:** VisualStudy 2.0  
-**Development status:** M11 implementation complete — Reliability, Security and Performance implemented  
-**Current milestone:** M12 — Release Preparation (Not Started)  
+**Development status:** M12 release preparation in progress  
+**Current milestone:** M12 — Release Preparation  
 **Initial development agent:** Antigravity  
 **Next planned agent:** Codex  
 **Optional agent:** Cline
@@ -936,6 +936,38 @@ Ready for M10 checkpoint; next milestone M11.
 
 #### Handoff status
 Ready for M11 checkpoint; next milestone M12.
+
+---
+### Session 014 — M12 Release Preparation
+
+**Date:** 2026-12-25
+**Agent:** Copilot SDK
+**Milestone:** M12 — Release Preparation
+**Git branch:** main
+**Git commit:** Pending M12 release-preparation checkpoint
+
+#### Work completed
+- Updated README status, setup instructions, technology stack, and known limitations.
+- Added `pnpm check` as the repeatable release verification gate.
+- Completed development database and storage permission review.
+- Completed final regression, typecheck, lint, and production-build review.
+
+#### Verification
+- `pnpm check`: Passed.
+- 211 tests passed across 24 test files.
+- Typecheck passed.
+- Lint passed with 56 existing warnings and no errors.
+- Production build passed.
+- Development Supabase migrations are up to date.
+
+#### Incomplete work
+- Production environment configuration.
+- Public deployment verification.
+- Production authentication and permission testing.
+- Live real-provider coverage and answer evaluation validation.
+
+#### Handoff status
+Release-preparation checkpoint ready; production deployment remains awaiting approval.
 
 ---
 ## 8. Maintenance Rules

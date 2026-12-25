@@ -10,13 +10,11 @@ VisualStudy transforms educational PDFs into structured learning experiences usi
 
 ## Project Status
 
-<badge color="warning">Pre-development</badge>
+<badge color="success">M11 complete; M12 release preparation</badge>
 
-VisualStudy 2.0 is currently in its initial development preparation stage.
+VisualStudy 2.0 includes the application foundation through M11: authentication, PDF processing, educational intelligence, visual generation and editing, coverage verification, active recall, progress tracking, and reliability hardening.
 
-The product requirements, feature specifications, design guidelines, proposed architecture, and development roadmap are documented.
-
-Application functionality must not be considered implemented until verified.
+Core functionality is implemented and verified locally and against the linked Supabase development project.
 
 ## Core Features
 
@@ -60,39 +58,41 @@ The architecture should support future expansion to other subjects and education
 | `SESSION_LOG.md` | Development history and handoffs |
 | `.env.example` | Environment variable template |
 
-## Proposed Technology Stack
+## Technology Stack
 
-The proposed stack includes:
+The implemented stack includes:
 
 - Next.js
 - TypeScript
 - Tailwind CSS
 - Supabase
 - PostgreSQL
-- Drizzle ORM
-- Vercel AI SDK or equivalent
-- PDF.js
-- Dexie / IndexedDB
+- Supabase SQL migrations and RLS
+- Provider-agnostic AI service layer with Zod and mock provider
+- pdf-parse
 - Vitest
-- Playwright
+- React Testing Library
+- Next.js production build
 
 These choices remain subject to technical review. See `ARCHITECTURE.md`.
 
 ## Development Setup
 
-Development instructions will be finalized after M0 establishes and verifies the actual technology stack.
-
-The intended setup process is:
+The verified setup process is:
 
 1. Install the required runtime and package manager.
 2. Clone the repository.
 3. Install dependencies.
-4. Configure environment variables.
-5. Configure Supabase.
-6. Run database migrations.
-7. Start the development server.
+4. Copy `.env.example` to `.env.local` and configure public Supabase values.
+5. Link the development Supabase project.
+6. Apply numbered migrations in order.
+7. Start the development server with `pnpm dev`.
 
-Do not assume commands or environment requirements until they are verified against the actual project configuration.
+Run the complete local release check with:
+
+```bash
+pnpm check
+```
 
 ## Development Approach
 
@@ -122,6 +122,13 @@ The project should use a modular architecture with clearly separated responsibil
 - Validate uploaded files.
 - Protect private documents and generated assets.
 - Use `.env.example` for documenting required environment variables without exposing actual values.
+
+## Known Limitations
+
+- Real-provider coverage accuracy remains unverified.
+- Real-provider semantic answer evaluation remains unverified.
+- OCR for scanned PDFs is not included.
+- Production deployment and production authentication remain pending approval and environment configuration.
 
 ## License
 

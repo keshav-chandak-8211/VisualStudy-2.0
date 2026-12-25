@@ -1,8 +1,8 @@
 # TASKS.md
 # VisualStudy 2.0 — Development Task Tracker
 
-**Project status:** M11 implementation complete (reliability, security and performance)  
-**Current milestone:** M12 — Release Preparation (Not Started)  
+**Project status:** M12 release preparation in progress  
+**Current milestone:** M12 — Release Preparation  
 **Primary development agent:** Antigravity
 
 ---
@@ -389,20 +389,20 @@ The documentation being complete does not mean the corresponding application fea
 
 ### Tasks
 
-- [ ] Complete regression testing.
-- [ ] Review project documentation.
+- [x] Complete regression testing.
+- [x] Review project documentation.
 - [ ] Configure production environment.
 - [ ] Verify deployment.
 - [ ] Test production authentication.
-- [ ] Test database permissions.
-- [ ] Test storage permissions.
-- [ ] Document known limitations.
-- [ ] Complete final release review.
+- [x] Test database permissions.
+- [x] Test storage permissions.
+- [x] Document known limitations.
+- [~] Complete final release review.
 - [ ] Create release Git checkpoint.
 
 **Acceptance criteria:**
 - [ ] Production deployment works.
-- [ ] Core learning workflow works end-to-end.
+- [x] Core learning workflow works end-to-end in development verification.
 - [ ] No unresolved critical bugs.
 - [ ] Documentation is current.
 - [ ] Known limitations are documented.
