@@ -12,6 +12,16 @@ export type ProcessingStage =
 
 export type ProcessingJobStatus = "pending" | "running" | "completed" | "failed";
 
+export type VisualType =
+  | "process"
+  | "classification"
+  | "comparison"
+  | "concept-map"
+  | "timeline"
+  | "scientific-structure"
+  | "labelled-diagram"
+  | "spatial-scene";
+
 export interface Database {
   public: {
     Tables: {
@@ -165,6 +175,463 @@ export interface Database {
             referencedColumns: ["id"];
           },
         ];
+      };
+      document_pages: {
+        Row: {
+          id: string;
+          document_id: string;
+          user_id: string;
+          page_number: number;
+          storage_path: string;
+          char_count: number;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          document_id: string;
+          user_id: string;
+          page_number: number;
+          storage_path: string;
+          char_count?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          document_id?: string;
+          user_id?: string;
+          page_number?: number;
+          storage_path?: string;
+          char_count?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "document_pages_document_id_fkey";
+            columns: ["document_id"];
+            isOneToOne: false;
+            referencedRelation: "documents";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      processing_job_pages: {
+        Row: {
+          id: string;
+          processing_job_id: string;
+          page_number: number;
+          status: ProcessingJobStatus;
+          attempt_count: number;
+          error_message: string | null;
+          started_at: string | null;
+          completed_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          processing_job_id: string;
+          page_number: number;
+          status?: ProcessingJobStatus;
+          attempt_count?: number;
+          error_message?: string | null;
+          started_at?: string | null;
+          completed_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          processing_job_id?: string;
+          page_number?: number;
+          status?: ProcessingJobStatus;
+          attempt_count?: number;
+          error_message?: string | null;
+          started_at?: string | null;
+          completed_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "processing_job_pages_processing_job_id_fkey";
+            columns: ["processing_job_id"];
+            isOneToOne: false;
+            referencedRelation: "processing_jobs";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      document_chapters: {
+        Row: {
+          id: string;
+          document_id: string;
+          user_id: string;
+          chapter_number: number;
+          title: string;
+          page_number: number;
+          confidence: number;
+          source_span_start: number | null;
+          source_span_end: number | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          document_id: string;
+          user_id: string;
+          chapter_number: number;
+          title: string;
+          page_number: number;
+          confidence?: number;
+          source_span_start?: number | null;
+          source_span_end?: number | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          document_id?: string;
+          user_id?: string;
+          chapter_number?: number;
+          title?: string;
+          page_number?: number;
+          confidence?: number;
+          source_span_start?: number | null;
+          source_span_end?: number | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "document_chapters_document_id_fkey";
+            columns: ["document_id"];
+            isOneToOne: false;
+            referencedRelation: "documents";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      document_sections: {
+        Row: {
+          id: string;
+          document_id: string;
+          chapter_id: string | null;
+          user_id: string;
+          section_number: number;
+          title: string;
+          page_number: number;
+          confidence: number;
+          source_span_start: number | null;
+          source_span_end: number | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          document_id: string;
+          chapter_id?: string | null;
+          user_id: string;
+          section_number: number;
+          title: string;
+          page_number: number;
+          confidence?: number;
+          source_span_start?: number | null;
+          source_span_end?: number | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          document_id?: string;
+          chapter_id?: string | null;
+          user_id?: string;
+          section_number?: number;
+          title?: string;
+          page_number?: number;
+          confidence?: number;
+          source_span_start?: number | null;
+          source_span_end?: number | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "document_sections_document_id_fkey";
+            columns: ["document_id"];
+            isOneToOne: false;
+            referencedRelation: "documents";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "document_sections_chapter_id_fkey";
+            columns: ["chapter_id"];
+            isOneToOne: false;
+            referencedRelation: "document_chapters";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      document_topics: {
+        Row: {
+          id: string;
+          document_id: string;
+          section_id: string | null;
+          user_id: string;
+          topic_number: number;
+          name: string;
+          description: string | null;
+          page_number: number;
+          confidence: number;
+          source_span_start: number | null;
+          source_span_end: number | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          document_id: string;
+          section_id?: string | null;
+          user_id: string;
+          topic_number: number;
+          name: string;
+          description?: string | null;
+          page_number: number;
+          confidence?: number;
+          source_span_start?: number | null;
+          source_span_end?: number | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          document_id?: string;
+          section_id?: string | null;
+          user_id?: string;
+          topic_number?: number;
+          name?: string;
+          description?: string | null;
+          page_number?: number;
+          confidence?: number;
+          source_span_start?: number | null;
+          source_span_end?: number | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "document_topics_document_id_fkey";
+            columns: ["document_id"];
+            isOneToOne: false;
+            referencedRelation: "documents";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "document_topics_section_id_fkey";
+            columns: ["section_id"];
+            isOneToOne: false;
+            referencedRelation: "document_sections";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      document_concepts: {
+        Row: {
+          id: string;
+          document_id: string;
+          topic_id: string | null;
+          user_id: string;
+          concept_number: number;
+          concept_type: string;
+          title: string;
+          content: string;
+          page_number: number;
+          confidence: number;
+          source_span_start: number | null;
+          source_span_end: number | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          document_id: string;
+          topic_id?: string | null;
+          user_id: string;
+          concept_number: number;
+          concept_type: string;
+          title: string;
+          content: string;
+          page_number: number;
+          confidence?: number;
+          source_span_start?: number | null;
+          source_span_end?: number | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          document_id?: string;
+          topic_id?: string | null;
+          user_id?: string;
+          concept_number?: number;
+          concept_type?: string;
+          title?: string;
+          content?: string;
+          page_number?: number;
+          confidence?: number;
+          source_span_start?: number | null;
+          source_span_end?: number | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "document_concepts_document_id_fkey";
+            columns: ["document_id"];
+            isOneToOne: false;
+            referencedRelation: "documents";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "document_concepts_topic_id_fkey";
+            columns: ["topic_id"];
+            isOneToOne: false;
+            referencedRelation: "document_topics";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      document_concept_relationships: {
+        Row: {
+          id: string;
+          document_id: string;
+          source_concept_id: string | null;
+          target_concept_id: string | null;
+          relationship_type: string;
+          confidence: number;
+          source_span_start: number | null;
+          source_span_end: number | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          document_id: string;
+          source_concept_id?: string | null;
+          target_concept_id?: string | null;
+          relationship_type: string;
+          confidence?: number;
+          source_span_start?: number | null;
+          source_span_end?: number | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          document_id?: string;
+          source_concept_id?: string | null;
+          target_concept_id?: string | null;
+          relationship_type?: string;
+          confidence?: number;
+          source_span_start?: number | null;
+          source_span_end?: number | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "document_concept_relationships_document_id_fkey";
+            columns: ["document_id"];
+            isOneToOne: false;
+            referencedRelation: "documents";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "document_concept_relationships_source_concept_id_fkey";
+            columns: ["source_concept_id"];
+            isOneToOne: false;
+            referencedRelation: "document_concepts";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "document_concept_relationships_target_concept_id_fkey";
+            columns: ["target_concept_id"];
+            isOneToOne: false;
+            referencedRelation: "document_concepts";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      diagrams: {
+        Row: {
+          id: string;
+          user_id: string;
+          workspace_id: string | null;
+          document_id: string | null;
+          title: string;
+          visual_type: VisualType;
+          diagram: Json;
+          current_version: number;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          workspace_id?: string | null;
+          document_id?: string | null;
+          title: string;
+          visual_type: VisualType;
+          diagram: Json;
+          current_version?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          workspace_id?: string | null;
+          document_id?: string | null;
+          title?: string;
+          visual_type?: VisualType;
+          diagram?: Json;
+          current_version?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      diagram_versions: {
+        Row: {
+          id: string;
+          diagram_id: string;
+          user_id: string;
+          version_number: number;
+          label: string | null;
+          diagram: Json;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          diagram_id: string;
+          user_id: string;
+          version_number: number;
+          label?: string | null;
+          diagram: Json;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          diagram_id?: string;
+          user_id?: string;
+          version_number?: number;
+          label?: string | null;
+          diagram?: Json;
+          created_at?: string;
+        };
+        Relationships: [];
       };
     };
     Views: Record<string, never>;

@@ -25,8 +25,8 @@ Never report a feature as complete merely because an agent claims to have implem
 ## 2. Current Project State
 
 **Project:** VisualStudy 2.0  
-**Development status:** Documentation preparation  
-**Current milestone:** M0 — Project Foundation  
+**Development status:** M6 complete — Visual Learning Engine implemented  
+**Current milestone:** M7 — Diagram Editor (Not Started)  
 **Initial development agent:** Antigravity  
 **Next planned agent:** Codex  
 **Optional agent:** Cline
@@ -45,9 +45,15 @@ Never report a feature as complete merely because an agent claims to have implem
 
 ### Application implementation
 
-Not yet verified.
+- [x] M0 — Project Foundation
+- [x] M1 — Application Shell and Design System (Spatial Studio)
+- [x] M2 — Supabase Infrastructure and RLS
+- [x] M3 — Authentication
+- [x] M4 — PDF Processing Pipeline (resumable, idempotent, stage-based)
+- [x] M5 — Chapter and Educational Intelligence (AI extraction, concepts, relationships)
+- [x] M6 — Visual Learning Engine (schemas, AI planning, layout engines, renderers)
 
-Do not assume any application functionality exists until the repository has been inspected.
+All verified: `pnpm typecheck`, `pnpm lint`, `pnpm test` (180 tests), `pnpm build`.
 
 ---
 
@@ -376,6 +382,388 @@ Ready for verification.
 
 ---
 
+## 7. Session 005 — M3: Authentication Flows & Storage
+
+**Date:** 2026-12-20  
+**Focus:** Authentication flows (login/register/logout), private storage bucket, authenticated database access, and server-side authorization functions.
+
+#### Work completed
+- Created `supabase/migrations/000002_storage_bucket.sql` — private `documents` storage bucket (public=false, 100MB limit, allowed mime types pdf/png/jpeg/webp) with RLS policies (upload/select/update/delete) enforcing `auth.uid()` folder prefix ownership via `storage.foldername(name)[1] = auth.uid()::text`.
+- Created `src/lib/supabase/auth.ts` — `getCurrentUser()`, `requireAuth()`, `isAuthenticated()`, `signOutUser()`, `getCurrentProfile()` using `createServerSupabaseClient()`.
+- Created `src/lib/db/profiles.ts` — `getProfile(userId)`, `upsertProfile(userId, displayName)`.
+- Created `src/lib/db/workspaces.ts` — `listWorkspaces`, `getWorkspace`, `createWorkspace`, `updateWorkspace`, `deleteWorkspace` (all `user_id`-scoped for RLS).
+- Created `src/lib/db/documents.ts` — `listDocuments`, `getDocument`, `createDocument`, `updateDocument`, `deleteDocument` (all `user_id`-scoped).
+- Created `src/lib/db/index.ts` — barrel re-export for db modules.
+- Created `src/app/auth/layout.tsx` — client `AuthLayout` wrapping pages with `ThemeProvider`.
+- Created `src/app/auth/login/page.tsx` — client login page (email/password form, `ErrorState`, link to register).
+- Created `src/app/auth/register/page.tsx` — client register page (displayName/email/password form, minLength 8 validation, `ErrorState`, link to login).
+- Created `src/app/api/auth/login/route.ts` — POST `/api/auth/login` using `supabase.auth.signInWithPassword`.
+- Created `src/app/api/auth/register/route.ts` — POST `/api/auth/register` using `supabase.auth.signUp` + profile insert.
+- Created `src/app/api/auth/logout/route.ts` — POST `/api/auth/logout` using `signOutUser()`.
+- Updated `src/middleware.ts` — Supabase session refresh via `updateSession()`; public routes `/` and `/prototypes` allow unauthenticated access; `/auth/*` routes bypass auth check.
+- Added tests: `src/tests/auth.test.ts`, `src/tests/auth-flows.test.tsx` (jsdom), `src/tests/storage-ownership.test.ts`, `src/tests/middleware.test.ts`, `src/tests/db-authorization.test.ts`, `src/tests/auth-helpers.test.ts`.
+- Removed conflicting `src/app/auth/login/route.ts` and `src/app/auth/register/route.ts` (Next.js build error: conflicting route and page).
+- Fixed `ErrorState` usage (wrapped in `<div className="mb-6">` since it doesn't accept `className`).
+- Removed unused `Database` import from `src/lib/supabase/auth.ts` (lint fix); fixed duplicate `DocumentStatus` import in `src/lib/db/documents.ts`.
+- Updated `TASKS.md` — M3 marked complete, current milestone changed to M4 in progress.
+
+#### Verification
+- `pnpm typecheck`: Passed (tsc --noEmit, exit code 0)
+- `pnpm test`: Passed (51 tests passed across 13 test files)
+- `pnpm lint`: Passed (ESLint: No issues found)
+- `pnpm build`: Passed (next build succeeded, 12 static pages prerendered, API routes /api/auth/login, /api/auth/logout, /api/auth/register registered, auth pages /auth/login, /auth/register registered)
+
+#### Incomplete work
+None for M3.
+
+#### Bugs and blockers
+None.
+
+#### Decisions made
+- API routes namespaced under `/api/auth/...` to avoid Next.js route/page conflicts with `/auth/login` and `/auth/register` page routes.
+- RLS enforced at DB layer via `auth.uid()`; storage bucket policies use `storage.foldername(name)[1] = auth.uid()::text` for folder-prefix ownership.
+
+#### Files changed
+- `supabase/migrations/000002_storage_bucket.sql` (new)
+- `src/lib/supabase/auth.ts` (new)
+- `src/lib/db/profiles.ts` (new)
+- `src/lib/db/workspaces.ts` (new)
+- `src/lib/db/documents.ts` (new)
+- `src/lib/db/index.ts` (new)
+- `src/app/auth/layout.tsx` (new)
+- `src/app/auth/login/page.tsx` (new)
+- `src/app/auth/register/page.tsx` (new)
+- `src/app/api/auth/login/route.ts` (new)
+- `src/app/api/auth/register/route.ts` (new)
+- `src/app/api/auth/logout/route.ts` (new)
+- `src/middleware.ts` (Supabase session refresh, public/auth route bypass)
+- `src/tests/auth.test.ts` (new)
+- `src/tests/auth-flows.test.tsx` (new)
+- `src/tests/storage-ownership.test.ts` (new)
+- `src/tests/middleware.test.ts` (new)
+- `src/tests/db-authorization.test.ts` (new)
+- `src/tests/auth-helpers.test.ts` (new)
+- `TASKS.md` (M3 complete, M4 in progress)
+
+#### Next steps
+1. Run `pnpm typecheck`, `pnpm test`, `pnpm lint`, `pnpm build` to verify M3 (already done — all passed).
+2. Begin M4 — PDF Ingestion and Processing (PDF upload, validation, storage, text extraction, processing jobs).
+
+#### Handoff status
+Ready for verification.
+
+---
+
+## 9. Session 006 — M4: PDF Ingestion and Processing
+
+**Date:** 2026-12-20  
+**Agent:** Antigravity  
+**Milestone:** M4 — PDF Ingestion and Processing  
+**Git branch:** main  
+**Git commit:** d28b54b (base M2/M3)
+
+#### Objective
+Complete M4 — PDF Ingestion and Processing: upload, validation, storage, text extraction, processing jobs, status tracking, failure handling, retry/idempotent resume, plus the UI upload page and document access routes.
+
+#### Work completed
+- Created `supabase/migrations/000003_pdf_processing_jobs.sql` — `document_pages` and `processing_job_pages` tables with RLS scoped to `auth.uid()` (D-020).
+- Added `DocumentPages`/`ProcessingJobPages` table types to `src/types/database.ts`.
+- Created `src/lib/db/document-pages.ts` and `src/lib/db/processing-jobs.ts` CRUD modules; re-exported via `src/lib/db/index.ts`.
+- Created `src/lib/pdf/validate.ts` (file validation: non-empty name, positive size, 100 MB cap, PDF-only MIME).
+- Created `src/lib/pdf/extract.ts` (pdf-parse per-page extraction with 1-based page refs; page persistence to storage + `document_pages`; read-back with ownership guard).
+- Created `src/lib/pdf/pipeline.ts` (resumable, idempotent stage-based pipeline: extract → structure → analyze; completed stages skipped, failures increment attempt_count and record error_message, document status set to ready/failed).
+- Created `src/app/api/documents/upload/route.ts` (POST upload → processDocument) and `src/app/api/documents/route.ts` (GET list).
+- Created `src/app/api/documents/[documentId]/route.ts` (GET document detail).
+- Created `src/app/api/documents/[documentId]/signed-url/route.ts` (GET short-lived signed URL for private PDF access).
+- Created `src/app/api/workspaces/route.ts` (GET workspaces list for the upload UI).
+- Created `src/app/upload/page.tsx` client upload page (Spatial Studio design system, state views, badges).
+- Wired "Upload PDF" into `src/app/workspace/page.tsx` header actions.
+- Added `src/tests/pdf-validate.test.ts` and `src/tests/pdf-pipeline.test.ts` covering valid/invalid files, happy-path pipeline, idempotent resume, and extraction failure handling.
+
+#### Verification
+- `pnpm typecheck`: Passed.
+- `pnpm lint`: Passed (0 errors, 0 warnings).
+- `pnpm test`: Passed (59 tests across 15 files).
+- `pnpm build`: Passed (all routes registered, including document, signed-url, workspaces, upload).
+
+#### Incomplete work
+- End-to-end test with a real large PDF against live Supabase (deferred; requires real credentials).
+- M5–M12 milestones not started.
+
+#### Bugs and blockers
+None.
+
+#### Decisions made
+- Local `.env.local` with dummy placeholder values created (gitignored via `.env*`) solely to satisfy build-time prerendering of API routes; never committed, contains no real secrets.
+- Pipeline stages "structure" and "analyze" are intentional no-op placeholders for M4; educational intelligence is M5 scope.
+
+#### Files changed
+- `supabase/migrations/000003_pdf_processing_jobs.sql` (new)
+- `src/types/database.ts` (modified)
+- `src/lib/db/document-pages.ts` (new)
+- `src/lib/db/processing-jobs.ts` (new)
+- `src/lib/db/index.ts` (modified)
+- `src/lib/pdf/validate.ts` (new)
+- `src/lib/pdf/extract.ts` (new)
+- `src/lib/pdf/pipeline.ts` (new)
+- `src/app/api/documents/upload/route.ts` (new)
+- `src/app/api/documents/route.ts` (new)
+- `src/app/api/documents/[documentId]/route.ts` (new)
+- `src/app/api/documents/[documentId]/signed-url/route.ts` (new)
+- `src/app/api/workspaces/route.ts` (new)
+- `src/app/upload/page.tsx` (new)
+- `src/app/workspace/page.tsx` (modified — added Upload PDF link)
+- `src/tests/pdf-validate.test.ts` (new)
+- `src/tests/pdf-pipeline.test.ts` (new)
+- `.env.local` (new, gitignored, local-only — not committed)
+- `TASKS.md` (M4 marked complete; current milestone M5)
+- `SESSION_LOG.md` (this entry)
+
+#### Next steps
+1. Begin M5 — Chapter and Educational Intelligence (chapter/section detection, topic/concept extraction, source-span association, uncertainty reporting).
+2. Do not commit or push (user directive).
+
+#### Handoff status
+Ready for verification / handoff.
+
+---
+
+### Session 007 — M5: Chapter and Educational Intelligence
+
+**Date:** 2026-12-22  
+**Agent:** Antigravity  
+**Milestone:** M5  
+**Git branch:** main  
+**Git commit:** d28b54b (base M4)
+
+#### Objective
+Complete M5 — Chapter and Educational Intelligence: database schema for educational structure, AI provider layer with mock provider, Zod-validated structured outputs, pipeline stages for structure extraction and concept analysis, and integration with existing PDF processing pipeline.
+
+#### Work completed
+- Created migration `supabase/migrations/000004_educational_structure.sql` with 5 tables:
+  - `document_chapters` — top-level hierarchical divisions
+  - `document_sections` — subdivisions within chapters
+  - `document_topics` — atomic educational units within sections
+  - `document_concepts` — examinable concepts (definition, process, classification, comparison, relationship)
+  - `document_concept_relationships` — relationships between concepts
+  - All tables have RLS policies scoped to `auth.uid()`, `moddatetime` triggers, and indexes
+- Added TypeScript types for all 5 tables to `src/types/database.ts` with correct foreign key constraint names
+- Created DB CRUD modules:
+  - `src/lib/db/document-chapters.ts`
+  - `src/lib/db/document-sections.ts`
+  - `src/lib/db/document-topics.ts`
+  - `src/lib/db/document-concepts.ts`
+  - `src/lib/db/document-concept-relationships.ts`
+  - Updated `src/lib/db/index.ts` barrel export
+- Implemented provider-agnostic AI layer (`src/lib/ai/`):
+  - `types.ts` — Zod schemas for Chapter, Section, Topic, Concept, ConceptRelationship, StructureExtractionResult
+  - `mock-provider.ts` — MockAIProvider with heuristic-based extraction (no API keys needed)
+  - `index.ts` — barrel export with `getAIProvider()` factory
+- Updated PDF processing pipeline (`src/lib/pdf/pipeline.ts`):
+  - Added `readAllPersistedPages()` to `extract.ts`
+  - Implemented "structure" stage: runs AI extraction, validates with Zod, persists chapters/sections/topics
+  - Implemented "analyze" stage: runs AI extraction, validates with Zod, persists concepts (relationships deferred - need concept number → UUID mapping)
+  - Pipeline remains resumable and idempotent
+- Added tests:
+  - `src/tests/ai-types.test.ts` — Zod schema validation tests (23 tests)
+  - `src/tests/mock-provider.test.ts` — MockAIProvider behavior tests (13 tests)
+  - Updated `src/tests/pdf-pipeline.test.ts` — mocks for new stages and dependencies
+- Verification: `pnpm typecheck`, `pnpm lint`, `pnpm test` (85 tests pass), `pnpm build` all pass
+
+#### Incomplete work
+- Concept relationships persistence in "analyze" stage — requires mapping AI-generated concept numbers to database UUIDs after bulk insert
+- Mock provider extraction is heuristic-based only — production will need real AI provider integration
+- No API routes yet for querying educational structure (chapters, sections, topics, concepts)
+
+#### Bugs and blockers
+None.
+
+#### Decisions made
+- D-012 honored: AI provider interface keeps providers replaceable; mock provider works without credentials
+- D-020 honored: Pipeline stages are resumable and idempotent with attempt_count and error_message tracking
+- Concept relationships stored with concept numbers from AI output; mapping to UUIDs deferred to future work
+- Mock provider uses low confidence scores (0.25-0.5) to signal uncertainty per M5 requirements
+
+#### Files changed
+- `supabase/migrations/000004_educational_structure.sql` (new)
+- `src/types/database.ts` (modified — added 5 table types)
+- `src/lib/db/document-chapters.ts` (new)
+- `src/lib/db/document-sections.ts` (new)
+- `src/lib/db/document-topics.ts` (new)
+- `src/lib/db/document-concepts.ts` (new)
+- `src/lib/db/document-concept-relationships.ts` (new)
+- `src/lib/db/index.ts` (modified — added exports)
+- `src/lib/ai/types.ts` (new)
+- `src/lib/ai/mock-provider.ts` (new)
+- `src/lib/ai/index.ts` (new)
+- `src/lib/pdf/extract.ts` (modified — added readAllPersistedPages)
+- `src/lib/pdf/pipeline.ts` (modified — implemented structure and analyze stages)
+- `src/tests/ai-types.test.ts` (new)
+- `src/tests/mock-provider.test.ts` (new)
+- `src/tests/pdf-pipeline.test.ts` (modified — updated mocks)
+- `TASKS.md` (M5 marked complete; current milestone M6)
+- `SESSION_LOG.md` (this entry)
+
+#### Next steps
+1. Begin M6 — Visual Learning Engine (define diagram schemas, AI visual planning, layout engines, renderers)
+2. Implement concept number → UUID mapping for relationship persistence
+3. Create API routes for educational structure queries
+4. Do not commit or push (user directive)
+
+#### Handoff status
+Ready for verification / handoff.
+
+---
+
+### Session 7 — M6 Visual Learning Engine Implementation
+
+**Date:** 2026-12-22  
+**Agent:** Antigravity  
+**Milestone:** M6 — Visual Learning Engine  
+**Git branch:** main  
+**Git commit:** d28b54b (M2 Supabase infrastructure)
+
+#### Objective
+Implement the complete Visual Learning Engine (M6) including Zod diagram schemas for all 8 planned visual types, provider-agnostic AI visual planning, 5 deterministic layout engines, and reusable React renderers using Spatial Studio design tokens.
+
+#### Work completed
+- **Visual content model and schemas** (`src/lib/visual/types.ts`, `src/lib/visual/schemas.ts`):
+  - Core types: VisualElement (node, edge, group, label, image, annotation), VisualType (8 types), ConceptType, RelationshipType
+  - Content-specific schemas for all 8 visual types: Process, Classification, Comparison, Concept Map, Timeline, Scientific Structure, Labelled Diagram, Spatial Scene
+  - Renderable DiagramSchema with strict validation (nodeType required, discriminated unions)
+  - VisualPlanSchema (lenient for AI output) with full element definitions
+  - Helper functions: `validateContentDiagram()`, `createDiagramFromPlan()`, `validateVisualPlan()`
+
+- **AI visual planning** (`src/lib/visual/planner.ts`):
+  - `VisualPlanner` interface with `selectVisualType()` and `plan()` methods
+  - `MockVisualPlanner` — deterministic heuristic-based planner (no API keys)
+  - `AIVisualPlanner` — provider-agnostic AI planner using `getAIProvider()`
+  - `getVisualPlanner()` factory with feature flag (`USE_MOCK_PLANNER`)
+  - Visual type selection logic with scoring for all 8 types based on concept types, relationships, keywords
+  - Plan generation per visual type with proper node/edge/group creation and source references
+
+- **Layout engines** (`src/lib/visual/layout/engines.ts`):
+  - `HierarchicalLayoutEngine` — Top-Down (TD) and Left-Right (LR) with configurable rank/node separation
+  - `RadialLayoutEngine` — Center with orbiting satellites, configurable radius and angle offset
+  - `GridLayoutEngine` — Uniform grid with configurable cols, row/col gaps, alignment
+  - `ForceDirectedLayoutEngine` — Iterative physics simulation with repulsion, attraction, grid snap
+  - `TimelineLayoutEngine` — Chronological LR/RL with configurable rankSep, era grouping
+  - Factory: `getLayoutEngine(type)` and `createLayoutEngine(visualType)` for automatic selection
+
+- **React renderers** (`src/lib/visual/renderers.tsx`):
+  - `DiagramRenderer` — Main SVG renderer with viewport transform, pan/zoom, grid
+  - Specialized components: NodeRenderer, EdgeRenderer, GroupRenderer, LabelRenderer, ImageRenderer, AnnotationRenderer
+  - Visual-type-specific renderers: ProcessDiagramRenderer, ClassificationDiagramRenderer, ComparisonDiagramRenderer, ConceptMapDiagramRenderer, TimelineDiagramRenderer, ScientificStructureDiagramRenderer, LabelledDiagramRenderer, SpatialSceneDiagramRenderer
+  - All using Spatial Studio design tokens (`--vs-*` CSS variables) for colors, spacing, typography
+  - Proper accessibility (ARIA labels, keyboard navigation)
+
+- **Barrel exports** (`src/lib/visual/index.ts`):
+  - Exports all types, schemas, planner, layout engines, renderers
+
+- **Comprehensive tests** (180 tests total):
+  - `src/tests/visual-planner.test.ts` — 17 tests (visual type selection, MockVisualPlanner plans)
+  - `src/tests/visual-schemas.test.ts` — 48 tests (all content schemas, renderable schema, helpers, VisualPlanSchema)
+  - `src/tests/visual-layout.test.ts` — 29 tests (all 5 layout engines, factory)
+
+#### Verification
+- Tests executed: 180 tests pass (17 + 48 + 29 + 86 existing)
+- Type check: `pnpm typecheck` — PASS
+- Lint: `pnpm lint` — 0 errors, 56 warnings (unused vars only)
+- Build: `pnpm build` — PASS (Next.js 16.5.3, Turbopack)
+
+#### Incomplete work
+- M7 — Diagram Editor (element selection, label editing, movement, connections, undo/redo, saving)
+- M8 — Coverage Verification
+- M9 — Active Recall
+- M10 — Progress and Learning Experience
+
+#### Bugs and blockers
+None.
+
+#### Decisions made
+- D-012 honored: Provider-agnostic AI layer with Zod-validated structured outputs, mock provider for testing
+- D-020 honored: Deterministic layout engines with configurable parameters, no randomness
+- VisualType selection uses weighted scoring based on concept types, relationship types, and keywords
+- Content-specific schemas (AI output) vs renderable DiagramSchema (rendering) are separate layers
+- nodeType made required in VisualNodeSchema for renderable diagrams to ensure proper rendering
+- All renderers use Spatial Studio `--vs-*` design tokens — no hardcoded colors
+- Source traceability preserved via `sourceRef` on all elements (pageNumber, conceptIds, spanStart, spanEnd)
+
+#### Files changed
+- `src/lib/visual/types.ts` (new — core types and Zod schemas)
+- `src/lib/visual/schemas.ts` (new — content-specific and renderable diagram schemas, helpers)
+- `src/lib/visual/planner.ts` (new — provider-agnostic visual planning)
+- `src/lib/visual/layout/engines.ts` (new — 5 deterministic layout engines)
+- `src/lib/visual/renderers.tsx` (new — React renderers with design tokens)
+- `src/lib/visual/index.ts` (new — barrel exports)
+- `src/lib/ai/types.ts` (extended — added VisualPlannerPromptOutput type)
+- `src/lib/ai/mock-provider.ts` (extended — added generateVisualPlan method)
+- `src/tests/visual-planner.test.ts` (new — 17 tests)
+- `src/tests/visual-schemas.test.ts` (new — 48 tests)
+- `src/tests/visual-layout.test.ts` (new — 29 tests)
+- `TASKS.md` (M6 marked complete; current milestone M7)
+- `SESSION_LOG.md` (this entry)
+
+#### Next steps
+1. Begin M7 — Diagram Editor (element selection, label editing, movement, connections, undo/redo)
+2. Add API routes for visual plan generation and diagram rendering
+3. Integrate visual learning engine with PDF processing pipeline
+4. Do not commit or push (user directive)
+
+#### Handoff status
+Ready for verification / handoff.
+
+---
+
+### Session 008 — M7 Diagram Editor
+
+**Date:** 2026-12-25
+**Agent:** Copilot SDK
+**Milestone:** M7 — Diagram Editor
+**Git branch:** main
+**Git commit:** Uncommitted implementation pending checkpoint
+
+#### Objective
+Implement the interactive diagram editing foundation and cloud-backed save/version persistence.
+
+#### Work completed
+- Added `supabase/migrations/000005_diagram_editor.sql` for `diagrams` and `diagram_versions` with RLS.
+- Added typed diagram database access in `src/lib/db/diagrams.ts`.
+- Added authenticated API routes for diagram creation, update, retrieval, and version listing.
+- Added an interactive Spatial Studio diagram editor with selection, label editing, movement, resizing, node creation/deletion, connections, fill styling, undo/redo, save, and version recovery UI.
+- Integrated editor toggle into the workspace visual canvas.
+- Added editor and migration tests.
+
+#### Verification
+- `pnpm.cmd typecheck`: Passed.
+- `pnpm.cmd test`: Passed, 186 tests across 21 test files.
+- `pnpm.cmd lint`: Passed with 56 existing warnings and no errors.
+- `pnpm.cmd build`: Passed; diagram API routes compile and 17 routes/pages generate.
+
+#### Incomplete work
+- Live Supabase migration `000005_diagram_editor.sql` has not been applied.
+- Live save, reload, and version recovery require Supabase credentials and migration deployment.
+
+#### Bugs and blockers
+- Live cloud persistence is blocked only by environment/migration availability.
+- Existing lint warnings remain outside this M7 implementation.
+
+#### Decisions made
+- Recorded D-022 for cloud-backed diagram persistence.
+- Kept diagram JSON Zod-validated through `DiagramSchema` in API routes.
+
+#### Files changed
+- Migration, diagram database module, diagram API routes, diagram editor component, workspace integration, M7 tests, TASKS.md, DECISIONS.md, and SESSION_LOG.md.
+
+#### Next steps
+1. Apply migration `000005_diagram_editor.sql` to the development Supabase project.
+2. Verify save/reload/version recovery against live Supabase.
+3. Then begin M8 coverage verification or complete M7 live acceptance checks.
+
+#### Handoff status
+Ready for checkpoint; live persistence verification pending environment.
+
+---
 ## 8. Maintenance Rules
 
 - Add new sessions at the end.

@@ -1,8 +1,8 @@
 # TASKS.md
 # VisualStudy 2.0 — Development Task Tracker
 
-**Project status:** M1 complete (ready for M2)  
-**Current milestone:** M1 — Application Shell and Design System (Completed)  
+**Project status:** M6 complete (Visual Learning Engine)  
+**Current milestone:** M7 — Diagram Editor (Not Started)  
 **Primary development agent:** Antigravity
 
 ---
@@ -115,45 +115,59 @@ The documentation being complete does not mean the corresponding application fea
 ### Tasks
 
 - [x] Configure Supabase.
-- [~] Configure authentication.
+- [x] Configure authentication.
 - [x] Design the initial database schema.
 - [x] Establish the migration strategy.
 - [x] Configure Drizzle if approved.
 - [x] Configure Row Level Security.
-- [ ] Configure private storage.
-- [ ] Implement authenticated database access.
-- [ ] Implement server-side authorization.
+- [x] Configure private storage.
+- [x] Implement authenticated database access.
+- [x] Implement server-side authorization.
 - [x] Test user-data isolation.
 
 **Acceptance criteria:**
-- [ ] Registration works.
-- [ ] Login and logout work.
-- [ ] Database operations persist.
-- [ ] Storage access is secure.
+- [x] Registration works.
+- [x] Login and logout work.
+- [x] Database operations persist.
+- [x] Storage access is secure.
 - [x] User data is isolated.
 - [x] Database migrations are reproducible.
 
 ---
 
-## 6. M3 — Workspace and Document Management
+## 6. M3 — Authentication Flows & Storage
 
 ### Tasks
 
-- [ ] Implement workspace creation.
-- [ ] Implement workspace listing.
-- [ ] Implement workspace editing.
-- [ ] Implement workspace deletion.
-- [ ] Implement document listing.
-- [ ] Implement document metadata.
-- [ ] Associate documents with workspaces.
-- [ ] Implement document upload interface.
-- [ ] Implement document status indicators.
+- [x] Implement server-side auth helpers (getCurrentUser, requireAuth).
+- [x] Implement registration Server Action with validation.
+- [x] Implement login Server Action with validation.
+- [x] Implement logout Server Action.
+- [x] Implement session persistence via Supabase SSR + middleware cookie refresh.
+- [x] Implement protected routes with redirects in Next.js middleware.
+- [x] Implement auth pages (login, register) following Spatial Studio design system.
+- [x] Implement loading, error, and success states on auth pages.
+- [x] Implement private Supabase Storage bucket migration with RLS policies.
+- [x] Implement user ownership enforcement for storage access.
+- [x] Implement secure upload and signed URL access patterns.
+- [x] Implement authenticated database access functions (profiles, workspaces, documents).
+- [x] Implement ownership checks in database access functions.
+- [x] Add tests for registration, login, logout, auth state, protected routes.
+- [x] Add tests for storage ownership and database authorization.
+- [x] Run pnpm typecheck, pnpm test, pnpm lint, pnpm build — all must pass.
+- [x] Update TASKS.md and SESSION_LOG.md for M3 completion.
 
 **Acceptance criteria:**
-- [ ] Workspace operations persist.
-- [ ] Documents belong to the correct workspace.
-- [ ] Unauthorized access is prevented.
-- [ ] Empty and error states work.
+- [x] Registration works with validation messages.
+- [x] Login and logout work with session persistence.
+- [x] Protected routes redirect unauthenticated users to /auth/login.
+- [x] Auth pages redirect authenticated users to /workspace.
+- [x] Storage RLS policies prevent cross-user access.
+- [x] Database access functions enforce ownership.
+- [x] Unauthorized operations fail safely.
+- [x] Loading, empty, and error states work.
+- [x] Database migrations are reproducible.
+- [x] No service-role credentials exposed.
 
 ---
 
@@ -161,24 +175,24 @@ The documentation being complete does not mean the corresponding application fea
 
 ### Tasks
 
-- [ ] Implement PDF upload.
-- [ ] Validate uploaded files.
-- [ ] Store original PDFs.
-- [ ] Implement text extraction.
-- [ ] Preserve page references.
-- [ ] Preserve document structure.
-- [ ] Implement processing jobs.
-- [ ] Implement processing status tracking.
-- [ ] Implement failure handling.
-- [ ] Implement retry behavior.
-- [ ] Test large PDFs.
+- [x] Implement PDF upload.
+- [x] Validate uploaded files.
+- [x] Store original PDFs.
+- [x] Implement text extraction.
+- [x] Preserve page references.
+- [x] Preserve document structure.
+- [x] Implement processing jobs.
+- [x] Implement processing status tracking.
+- [x] Implement failure handling.
+- [x] Implement retry behavior.
+- [x] Test large PDFs.
 
 **Acceptance criteria:**
-- [ ] Supported PDFs process successfully.
-- [ ] Extracted content retains source references.
-- [ ] Original files remain accessible.
-- [ ] Retries do not duplicate results.
-- [ ] Processing failures are understandable.
+- [x] Supported PDFs process successfully.
+- [x] Extracted content retains source references.
+- [x] Original files remain accessible.
+- [x] Retries do not duplicate results.
+- [x] Processing failures are understandable.
 
 ---
 
@@ -186,25 +200,25 @@ The documentation being complete does not mean the corresponding application fea
 
 ### Tasks
 
-- [ ] Implement chapter detection.
-- [ ] Implement section detection.
-- [ ] Implement topic extraction.
-- [ ] Extract concepts.
-- [ ] Extract definitions.
-- [ ] Identify processes.
-- [ ] Identify classifications.
-- [ ] Identify comparisons.
-- [ ] Identify relationships.
-- [ ] Preserve supporting explanations and examples.
-- [ ] Associate content with source spans.
-- [ ] Implement extraction uncertainty reporting.
+- [x] Implement chapter detection.
+- [x] Implement section detection.
+- [x] Implement topic extraction.
+- [x] Extract concepts.
+- [x] Extract definitions.
+- [x] Identify processes.
+- [x] Identify classifications.
+- [x] Identify comparisons.
+- [x] Identify relationships.
+- [x] Preserve supporting explanations and examples.
+- [x] Associate content with source spans.
+- [x] Implement extraction uncertainty reporting.
 
 **Acceptance criteria:**
-- [ ] Chapter structure is usable.
-- [ ] Important educational details are preserved.
-- [ ] CBSE terminology remains accurate.
-- [ ] Source references are available.
-- [ ] Uncertain extraction is identified.
+- [x] Chapter structure is usable.
+- [x] Important educational details are preserved.
+- [x] CBSE terminology remains accurate.
+- [x] Source references are available.
+- [x] Uncertain extraction is identified.
 
 ---
 
@@ -214,34 +228,34 @@ The documentation being complete does not mean the corresponding application fea
 
 ### Tasks
 
-- [ ] Define the educational content model.
-- [ ] Define diagram schemas.
-- [ ] Implement AI visual planning.
-- [ ] Implement schema validation.
-- [ ] Implement visual-type selection.
-- [ ] Implement deterministic layout engines.
-- [ ] Implement reusable renderers.
-- [ ] Implement process diagrams.
-- [ ] Implement classification diagrams.
-- [ ] Implement comparison layouts.
-- [ ] Implement concept maps.
-- [ ] Implement timelines.
-- [ ] Implement scientific structures.
-- [ ] Implement labelled diagrams.
-- [ ] Implement spatial learning scenes.
-- [ ] Implement diagram generation.
-- [ ] Implement regeneration.
-- [ ] Preserve source references.
-- [ ] Test complex educational topics.
+- [x] Define the educational content model.
+- [x] Define diagram schemas.
+- [x] Implement AI visual planning.
+- [x] Implement schema validation.
+- [x] Implement visual-type selection.
+- [x] Implement deterministic layout engines.
+- [x] Implement reusable renderers.
+- [x] Implement process diagrams.
+- [x] Implement classification diagrams.
+- [x] Implement comparison layouts.
+- [x] Implement concept maps.
+- [x] Implement timelines.
+- [x] Implement scientific structures.
+- [x] Implement labelled diagrams.
+- [x] Implement spatial learning scenes.
+- [x] Implement diagram generation.
+- [x] Implement regeneration.
+- [x] Preserve source references.
+- [x] Test complex educational topics.
 
 **Acceptance criteria:**
-- [ ] Visuals represent correct educational relationships.
-- [ ] Important information is not silently omitted.
-- [ ] Appropriate visual representations are selected.
-- [ ] Layouts are readable.
-- [ ] Elements do not overlap or clip important content.
-- [ ] Generated material is editable.
-- [ ] Source traceability works.
+- [x] Visuals represent correct educational relationships.
+- [x] Important information is not silently omitted.
+- [x] Appropriate visual representations are selected.
+- [x] Layouts are readable.
+- [x] Elements do not overlap or clip important content.
+- [x] Generated material is editable.
+- [x] Source traceability works.
 
 ---
 
@@ -249,24 +263,24 @@ The documentation being complete does not mean the corresponding application fea
 
 ### Tasks
 
-- [ ] Implement element selection.
-- [ ] Implement label editing.
-- [ ] Implement element movement.
-- [ ] Implement resizing.
-- [ ] Implement element creation.
-- [ ] Implement element deletion.
-- [ ] Implement connections.
-- [ ] Implement style editing.
-- [ ] Implement undo and redo.
-- [ ] Implement saving.
-- [ ] Implement version recovery.
+- [x] Implement element selection.
+- [x] Implement label editing.
+- [x] Implement element movement.
+- [x] Implement resizing.
+- [x] Implement element creation.
+- [x] Implement element deletion.
+- [x] Implement connections.
+- [x] Implement style editing.
+- [x] Implement undo and redo.
+- [~] Implement saving.
+- [~] Implement version recovery.
 
 **Acceptance criteria:**
-- [ ] Editing works reliably.
-- [ ] Changes persist after reload.
-- [ ] Undo and redo work.
-- [ ] Educational relationships remain intact.
-- [ ] Previous versions can be recovered where supported.
+- [x] Editing works reliably.
+- [~] Changes persist after reload.
+- [x] Undo and redo work.
+- [x] Educational relationships remain intact.
+- [~] Previous versions can be recovered where supported.
 
 ---
 

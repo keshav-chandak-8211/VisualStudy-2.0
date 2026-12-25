@@ -62,3 +62,29 @@ describe("Initial schema migration reproducibility", () => {
     expect(migrationSql).toContain("create function moddatetime()");
   });
 });
+
+describe("M7 diagram editor migration", () => {
+  const sql = readFileSync("supabase/migrations/000005_diagram_editor.sql", "utf8");
+
+  it("creates diagram and version tables", () => {
+    expect(sql).toContain("create table diagrams");
+    expect(sql).toContain("create table diagram_versions");
+  });
+
+  it("enforces user ownership with RLS", () => {
+    expect(sql).toContain("alter table diagrams enable row level security");
+    expect(sql).toContain("alter table diagram_versions enable row level security");
+    expect(sql).toContain("using (auth.uid() = user_id)");
+    expect(sql).toContain("with check (auth.uid() = user_id)");
+  });
+
+  it("supports source document and workspace associations", () => {
+    expect(sql).toContain("workspace_id uuid references workspaces");
+    expect(sql).toContain("document_id uuid references documents");
+  });
+
+  it("tracks immutable version numbers", () => {
+    expect(sql).toContain("unique (diagram_id, version_number)");
+    expect(sql).toContain("current_version integer");
+  });
+});

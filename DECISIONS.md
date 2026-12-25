@@ -315,6 +315,26 @@ Maximizes canvas space for visual learning and future diagram editing while keep
 **Consequences:**  
 M1 design tokens, reusable UI components, and the application shell will implement Spatial Studio across both light and dark themes.
 
+### D-022 — Cloud-backed M7 Diagram Persistence
+
+**Status:** Approved
+**Date:** 2026-12-25
+
+**Context:**  
+M7 requires edited diagrams and previous versions to persist after reload.
+
+**Decision:**  
+Use Supabase tables for the current diagram and immutable diagram versions, with RLS scoped to `auth.uid()`. Store editable diagram JSON as validated Zod-compatible JSON and expose save/version routes through server-side authenticated handlers.
+
+**Alternatives:**  
+Browser-only localStorage persistence or no persistence.
+
+**Reasoning:**  
+Cloud persistence preserves the same user-specific data model as the rest of VisualStudy and allows version recovery without competing local state.
+
+**Consequences:**  
+Migration `000005_diagram_editor.sql` must be applied to the target Supabase environment before live save/recovery is available. Automated tests cover the editor and migration structure, while live persistence remains environment-dependent.
+
 ---
 
 ## 6. Decision-Making Rules

@@ -1,14 +1,17 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { AppShell } from "@/components/layout/app-shell";
 import { CollapsibleInspector } from "@/components/layout/collapsible-inspector";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PHOTOSYNTHESIS_CONTENT, PROTOTYPE_CHAPTERS } from "@/components/prototypes/prototype-data";
+import { DiagramEditor, createPhotosynthesisDiagram } from "@/components/visual/diagram-editor";
 
 export default function WorkspacePage() {
   const [inspectorOpen, setInspectorOpen] = useState(true);
+  const [editing, setEditing] = useState(false);
 
   const sourceContent = (
     <div className="space-y-4">
@@ -56,14 +59,19 @@ export default function WorkspacePage() {
     <AppShell
       contextLabel="Ch. 6 · Photosynthesis"
       headerActions={
-        <Button
-          variant="outline"
-          size="sm"
-          aria-expanded={inspectorOpen}
-          onClick={() => setInspectorOpen((prev) => !prev)}
-        >
-          {inspectorOpen ? "Hide Inspector" : "Show Inspector"}
-        </Button>
+        <div className="flex items-center gap-2">
+          <Link href="/upload">
+            <Button variant="outline" size="sm">Upload PDF</Button>
+          </Link>
+          <Button
+            variant="outline"
+            size="sm"
+            aria-expanded={inspectorOpen}
+            onClick={() => setInspectorOpen((prev) => !prev)}
+          >
+            {inspectorOpen ? "Hide Inspector" : "Show Inspector"}
+          </Button>
+        </div>
       }
       inspector={
         <CollapsibleInspector
@@ -90,35 +98,45 @@ export default function WorkspacePage() {
             <span aria-hidden="true" className="text-[var(--vs-border)]">
               |
             </span>
-            <button type="button" className="px-1.5 font-medium text-[var(--vs-accent)]">
-              Edit Nodes
+            <button
+              type="button"
+              className="px-1.5 font-medium text-[var(--vs-accent)]"
+              onClick={() => setEditing((current) => !current)}
+            >
+              {editing ? "View Diagram" : "Edit Nodes"}
             </button>
           </div>
         </div>
 
         {/* Visual Representation */}
-        <section aria-label="Visual diagram" className="space-y-4">
-          <div className="grid gap-3 md:grid-cols-3">
-            {PHOTOSYNTHESIS_CONTENT.stages.map((stage) => (
-              <div
-                key={stage.step}
-                className="space-y-2 rounded-md border border-[var(--vs-border)] bg-[var(--vs-surface)] p-4"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-xs font-semibold text-[var(--vs-accent)]">{stage.step}</h2>
-                  <Badge variant="accent">{stage.tag}</Badge>
+        {editing ? (
+          <section aria-label="Diagram editor" className="h-[440px] rounded-md">
+            <DiagramEditor initialDiagram={createPhotosynthesisDiagram()} />
+          </section>
+        ) : (
+          <section aria-label="Visual diagram" className="space-y-4">
+            <div className="grid gap-3 md:grid-cols-3">
+              {PHOTOSYNTHESIS_CONTENT.stages.map((stage) => (
+                <div
+                  key={stage.step}
+                  className="space-y-2 rounded-md border border-[var(--vs-border)] bg-[var(--vs-surface)] p-4"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <h2 className="text-xs font-semibold text-[var(--vs-accent)]">{stage.step}</h2>
+                    <Badge variant="accent">{stage.tag}</Badge>
+                  </div>
+                  <p className="text-xs leading-relaxed text-[var(--vs-text-muted)]">
+                    {stage.detail}
+                  </p>
                 </div>
-                <p className="text-xs leading-relaxed text-[var(--vs-text-muted)]">
-                  {stage.detail}
-                </p>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
 
-          <div className="rounded-md border border-[var(--vs-border)] bg-[var(--vs-surface)] px-3 py-2 text-center font-mono text-xs">
-            {PHOTOSYNTHESIS_CONTENT.equation}
-          </div>
-        </section>
+            <div className="rounded-md border border-[var(--vs-border)] bg-[var(--vs-surface)] px-3 py-2 text-center font-mono text-xs">
+              {PHOTOSYNTHESIS_CONTENT.equation}
+            </div>
+          </section>
+        )}
 
         {/* Inline Textbook Reference Bar (always accessible even when inspector is collapsed) */}
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-[var(--vs-border)] bg-[var(--vs-surface)] px-4 py-2.5 text-xs">
