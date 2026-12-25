@@ -88,3 +88,26 @@ describe("M7 diagram editor migration", () => {
     expect(sql).toContain("current_version integer");
   });
 });
+
+describe("M8 coverage migration", () => {
+  const sql = readFileSync("supabase/migrations/000006_coverage_verification.sql", "utf8");
+
+  it("creates report and evidence tables", () => {
+    expect(sql).toContain("create table coverage_reports");
+    expect(sql).toContain("create table coverage_findings");
+  });
+
+  it("enforces RLS for users", () => {
+    expect(sql).toContain("alter table coverage_reports enable row level security");
+    expect(sql).toContain("alter table coverage_findings enable row level security");
+    expect(sql).toContain("using (auth.uid() = user_id)");
+    expect(sql).toContain("with check (auth.uid() = user_id)");
+  });
+
+  it("stores timestamps, stale state, and report versions", () => {
+    expect(sql).toContain("report_version integer");
+    expect(sql).toContain("stale boolean");
+    expect(sql).toContain("created_at timestamptz");
+    expect(sql).toContain("updated_at timestamptz");
+  });
+});

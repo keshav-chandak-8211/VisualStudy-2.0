@@ -76,6 +76,13 @@ export async function saveDiagramVersion(
     .eq("user_id", userId)
     .select()
     .single();
+  if (!error) {
+    await supabase
+      .from("coverage_reports")
+      .update({ stale: true })
+      .eq("diagram_id", diagramId)
+      .eq("user_id", userId);
+  }
   return { data: data ?? null, error: error?.message ?? null };
 }
 

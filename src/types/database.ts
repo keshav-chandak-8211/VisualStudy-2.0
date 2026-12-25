@@ -22,6 +22,8 @@ export type VisualType =
   | "labelled-diagram"
   | "spatial-scene";
 
+export type CoverageStatus = "covered" | "partial" | "missing";
+
 export interface Database {
   public: {
     Tables: {
@@ -629,6 +631,105 @@ export interface Database {
           version_number?: number;
           label?: string | null;
           diagram?: Json;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      coverage_reports: {
+        Row: {
+          id: string;
+          user_id: string;
+          workspace_id: string | null;
+          document_id: string | null;
+          diagram_id: string | null;
+          diagram_version: number;
+          report_version: number;
+          status: CoverageStatus;
+          covered_count: number;
+          partial_count: number;
+          missing_count: number;
+          summary: string;
+          stale: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          workspace_id?: string | null;
+          document_id?: string | null;
+          diagram_id?: string | null;
+          diagram_version: number;
+          report_version?: number;
+          status: CoverageStatus;
+          covered_count: number;
+          partial_count: number;
+          missing_count: number;
+          summary: string;
+          stale?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          workspace_id?: string | null;
+          document_id?: string | null;
+          diagram_id?: string | null;
+          diagram_version?: number;
+          report_version?: number;
+          status?: CoverageStatus;
+          covered_count?: number;
+          partial_count?: number;
+          missing_count?: number;
+          summary?: string;
+          stale?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      coverage_findings: {
+        Row: {
+          id: string;
+          report_id: string;
+          user_id: string;
+          concept_id: string | null;
+          concept_title: string;
+          status: CoverageStatus;
+          explanation: string;
+          missing_details: Json;
+          evidence: Json;
+          source_ref: Json;
+          score: number;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          report_id: string;
+          user_id: string;
+          concept_id?: string | null;
+          concept_title: string;
+          status: CoverageStatus;
+          explanation: string;
+          missing_details: Json;
+          evidence: Json;
+          source_ref: Json;
+          score: number;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          report_id?: string;
+          user_id?: string;
+          concept_id?: string | null;
+          concept_title?: string;
+          status?: CoverageStatus;
+          explanation?: string;
+          missing_details?: Json;
+          evidence?: Json;
+          source_ref?: Json;
+          score?: number;
           created_at?: string;
         };
         Relationships: [];

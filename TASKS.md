@@ -1,8 +1,8 @@
 # TASKS.md
 # VisualStudy 2.0 — Development Task Tracker
 
-**Project status:** M6 complete (Visual Learning Engine)  
-**Current milestone:** M7 — Diagram Editor (Not Started)  
+**Project status:** M8 implementation complete (coverage verification)  
+**Current milestone:** M9 — Active Recall (Not Started)  
 **Primary development agent:** Antigravity
 
 ---
@@ -288,20 +288,20 @@ The documentation being complete does not mean the corresponding application fea
 
 ### Tasks
 
-- [ ] Implement source-content comparison.
-- [ ] Implement semantic coverage evaluation.
-- [ ] Implement covered status.
-- [ ] Implement partially covered status.
-- [ ] Implement missing status.
-- [ ] Explain coverage decisions.
-- [ ] Link findings to source pages.
-- [ ] Implement rechecking after edits.
+- [x] Implement source-content comparison.
+- [x] Implement semantic coverage evaluation.
+- [x] Implement covered status.
+- [x] Implement partially covered status.
+- [x] Implement missing status.
+- [x] Explain coverage decisions.
+- [x] Link findings to source pages.
+- [x] Implement rechecking after edits.
 
 **Acceptance criteria:**
-- [ ] Coverage is not based on keyword matching alone.
-- [ ] Missing details are identified meaningfully.
-- [ ] Coverage decisions have supporting evidence.
-- [ ] Rechecking works after content changes.
+- [x] Coverage is not based on keyword matching alone.
+- [x] Missing details are identified meaningfully.
+- [x] Coverage decisions have supporting evidence.
+- [x] Rechecking works after content changes.
 
 ---
 

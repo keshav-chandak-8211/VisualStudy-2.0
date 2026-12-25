@@ -25,8 +25,8 @@ Never report a feature as complete merely because an agent claims to have implem
 ## 2. Current Project State
 
 **Project:** VisualStudy 2.0  
-**Development status:** M6 complete — Visual Learning Engine implemented  
-**Current milestone:** M7 — Diagram Editor (Not Started)  
+**Development status:** M8 implementation complete — Coverage Verification implemented  
+**Current milestone:** M9 — Active Recall (Not Started)  
 **Initial development agent:** Antigravity  
 **Next planned agent:** Codex  
 **Optional agent:** Cline
@@ -762,6 +762,54 @@ Implement the interactive diagram editing foundation and cloud-backed save/versi
 
 #### Handoff status
 Ready for checkpoint; live persistence verification pending environment.
+
+---
+### Session 009 — M8 Coverage Verification
+
+**Date:** 2026-12-25
+**Agent:** Copilot SDK
+**Milestone:** M8 — Coverage Verification
+**Git branch:** main
+**Git commit:** Uncommitted implementation pending checkpoint
+
+#### Objective
+Implement source-to-learning coverage evaluation, persisted report evidence, stale invalidation, and rerun behavior.
+
+#### Work completed
+- Added `supabase/migrations/000006_coverage_verification.sql` with RLS-protected reports and findings.
+- Added report and finding database access in `src/lib/db/coverage.ts`.
+- Added authenticated coverage API routes for report retrieval and rechecks.
+- Added semantic coverage scoring with concept identity, explanation coverage, evidence, missing details, and source references.
+- Integrated coverage findings and recheck behavior into the workspace inspector.
+- Marked coverage reports stale whenever a diagram receives a saved version.
+- Added report version numbers and timestamps for persisted history.
+- Added coverage engine and migration tests.
+
+#### Verification
+- `pnpm.cmd typecheck`: Passed.
+- `pnpm.cmd test`: Passed, 192 tests across 22 test files.
+- `pnpm.cmd lint`: Passed with 56 existing warnings and no errors.
+- `pnpm.cmd build`: Passed; coverage API route and workspace page compile.
+
+#### Incomplete work
+- Live migration `000006_coverage_verification.sql` has not been applied.
+- Live Supabase report persistence and reruns require real credentials and applied M7/M8 migrations.
+
+#### Bugs and blockers
+- Live Supabase verification is environment-dependent.
+- Existing lint warnings remain outside M8.
+
+#### Decisions made
+- Recorded D-023 for persistent, auditable coverage reports.
+- Coverage is evaluated from concept identity, supporting explanation detail, evidence elements, and missing details rather than title-only matching.
+
+#### Next steps
+1. Apply migrations `000005_diagram_editor.sql` and `000006_coverage_verification.sql` to the development Supabase project.
+2. Verify live save, stale marking, coverage rerun, and reload behavior.
+3. Begin M9 — Active Recall.
+
+#### Handoff status
+Ready for checkpoint; live M8 persistence verification pending environment.
 
 ---
 ## 8. Maintenance Rules

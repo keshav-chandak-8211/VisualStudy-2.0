@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { Diagram, VisualEdge, VisualNode } from "@/lib/visual/types";
 
@@ -8,6 +8,7 @@ interface DiagramEditorProps {
   initialDiagram: Diagram;
   diagramId?: string;
   onSaved?: (diagramId: string) => void;
+  onDiagramChange?: (diagram: Diagram) => void;
 }
 
 type DragState =
@@ -19,7 +20,7 @@ function cloneDiagram(diagram: Diagram): Diagram {
 }
 
 export function createPhotosynthesisDiagram(): Diagram {
-  const now = new Date().toISOString();
+  const now = "2026-12-25T00:00:00.000Z";
   const nodes: VisualNode[] = [
     {
       id: "sunlight",
@@ -89,7 +90,7 @@ export function createPhotosynthesisDiagram(): Diagram {
   };
 }
 
-export function DiagramEditor({ initialDiagram, diagramId, onSaved }: DiagramEditorProps) {
+export function DiagramEditor({ initialDiagram, diagramId, onSaved, onDiagramChange }: DiagramEditorProps) {
   const [diagram, setDiagram] = useState(() => cloneDiagram(initialDiagram));
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [past, setPast] = useState<Diagram[]>([]);
@@ -102,6 +103,10 @@ export function DiagramEditor({ initialDiagram, diagramId, onSaved }: DiagramEdi
   const dragRef = useRef<DragState | null>(null);
   const labelEditStartRef = useRef<Diagram | null>(null);
   const idCounterRef = useRef(0);
+
+  useEffect(() => {
+    onDiagramChange?.(cloneDiagram(diagram));
+  }, [diagram, onDiagramChange]);
 
   const nodes = diagram.elements.filter((element): element is VisualNode => element.type === "node");
   const edges = diagram.elements.filter((element): element is VisualEdge => element.type === "edge");

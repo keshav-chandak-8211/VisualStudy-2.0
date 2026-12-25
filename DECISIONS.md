@@ -335,6 +335,26 @@ Cloud persistence preserves the same user-specific data model as the rest of Vis
 **Consequences:**  
 Migration `000005_diagram_editor.sql` must be applied to the target Supabase environment before live save/recovery is available. Automated tests cover the editor and migration structure, while live persistence remains environment-dependent.
 
+### D-023 — Persistent Auditable Coverage Reports
+
+**Status:** Approved
+**Date:** 2026-12-25
+
+**Context:**  
+M8 coverage decisions must survive reload, include source evidence, and become invalid after diagram edits.
+
+**Decision:**  
+Store coverage reports and findings in Supabase with RLS, report and diagram version references, timestamps, stale flags, source page references, missing details, and element evidence. Mark reports stale when their diagram receives a saved version, and create a new report version on recheck.
+
+**Alternatives:**  
+Browser-only coverage state or keyword-only concept matching.
+
+**Reasoning:**  
+Supabase persistence matches the M7 cloud-backed editor architecture. Auditable semantic scoring preserves evidence and avoids presenting a coverage result as current after edits.
+
+**Consequences:**  
+Migration `000006_coverage_verification.sql` must be applied to the target Supabase environment. Live coverage persistence requires a saved diagram associated with a source document.
+
 ---
 
 ## 6. Decision-Making Rules

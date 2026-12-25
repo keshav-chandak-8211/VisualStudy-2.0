@@ -69,3 +69,4 @@ export {
   bulkInsertDocumentConceptRelationships,
 } from "./document-concept-relationships";
 export * from "./diagrams";
+export * from "./coverage";
