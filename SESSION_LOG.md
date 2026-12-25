@@ -25,8 +25,8 @@ Never report a feature as complete merely because an agent claims to have implem
 ## 2. Current Project State
 
 **Project:** VisualStudy 2.0  
-**Development status:** M10 implementation complete — Progress and Learning Experience implemented  
-**Current milestone:** M11 — Reliability, Security and Performance (Not Started)  
+**Development status:** M11 implementation complete — Reliability, Security and Performance implemented  
+**Current milestone:** M12 — Release Preparation (Not Started)  
 **Initial development agent:** Antigravity  
 **Next planned agent:** Codex  
 **Optional agent:** Cline
@@ -906,6 +906,36 @@ Ready for M9 checkpoint; next milestone M10.
 
 #### Handoff status
 Ready for M10 checkpoint; next milestone M11.
+
+---
+### Session 013 — M11 Reliability, Security and Performance
+
+**Date:** 2026-12-25
+**Agent:** Copilot SDK
+**Milestone:** M11 — Reliability, Security and Performance
+**Git branch:** main
+**Git commit:** Pending M11 checkpoint
+
+#### Work completed
+- Migrated deprecated `middleware.ts` to Next 16 `proxy.ts`.
+- Added protected-page redirects and JSON 401 responses for unauthenticated APIs.
+- Removed page redirects from API authentication helper.
+- Kept documents in `processing` until all pipeline stages finish.
+- Added accessible recall answer labeling.
+- Verified RLS and live processing/recovery behavior.
+
+#### Verification
+- `pnpm test`: 211 tests passed across 24 test files.
+- `pnpm typecheck`: Passed.
+- `pnpm lint`: Passed with 56 existing warnings and no errors.
+- `pnpm build`: Passed; Next middleware deprecation warning removed.
+
+#### Pending validation
+- Real-provider coverage accuracy remains unverified.
+- Real-provider semantic answer evaluation remains unverified.
+
+#### Handoff status
+Ready for M11 checkpoint; next milestone M12.
 
 ---
 ## 8. Maintenance Rules

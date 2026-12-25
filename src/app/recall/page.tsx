@@ -118,6 +118,7 @@ export default function RecallPage() {
             </div>
 
             <textarea
+              aria-label="Recall answer"
               value={answer}
               onChange={(event) => setAnswer(event.target.value)}
               placeholder="Write your answer in your own words..."

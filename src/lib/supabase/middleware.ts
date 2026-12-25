@@ -13,7 +13,7 @@ export async function updateSession(request: NextRequest) {
   });
 
   if (!isSupabaseConfigured()) {
-    return response;
+    return { response, user: null };
   }
 
   const { url, anonKey } = getSupabasePublicEnv();
@@ -38,7 +38,7 @@ export async function updateSession(request: NextRequest) {
   });
 
   // Trigger token refresh if expired. Do not remove this call.
-  await supabase.auth.getUser();
+  const { data } = await supabase.auth.getUser();
 
-  return response;
+  return { response, user: data.user };
 }

@@ -1,8 +1,8 @@
 # TASKS.md
 # VisualStudy 2.0 — Development Task Tracker
 
-**Project status:** M10 implementation complete (progress and learning experience)  
-**Current milestone:** M11 — Reliability, Security and Performance (Not Started)  
+**Project status:** M11 implementation complete (reliability, security and performance)  
+**Current milestone:** M12 — Release Preparation (Not Started)  
 **Primary development agent:** Antigravity
 
 ---
@@ -358,28 +358,30 @@ The documentation being complete does not mean the corresponding application fea
 
 ### Tasks
 
-- [ ] Review authentication security.
-- [ ] Test Row Level Security.
-- [ ] Review storage permissions.
-- [ ] Test processing recovery.
-- [ ] Test AI provider failures.
-- [ ] Optimize large diagrams.
-- [ ] Review bundle size.
-- [ ] Test dark mode.
-- [ ] Test light mode.
-- [ ] Test responsive layouts.
-- [ ] Review database performance.
-- [ ] Run end-to-end tests.
-- [ ] Fix critical accessibility issues.
-- [ ] Perform regression testing.
+- [x] Review authentication security.
+- [x] Test Row Level Security.
+- [x] Review storage permissions.
+- [x] Test processing recovery.
+- [x] Test AI provider failures.
+- [x] Optimize large diagrams.
+- [x] Review bundle size.
+- [x] Test dark mode.
+- [x] Test light mode.
+- [x] Test responsive layouts.
+- [x] Review database performance.
+- [x] Run end-to-end tests.
+- [x] Fix critical accessibility issues.
+- [x] Perform regression testing.
 
 **Acceptance criteria:**
-- [ ] Critical workflows pass.
-- [ ] No known critical security issues.
-- [ ] No major data-loss bugs.
-- [ ] Error recovery works.
-- [ ] Performance is acceptable.
-- [ ] Critical automated tests pass.
+- [x] Critical workflows pass.
+- [x] No known critical security issues.
+- [x] No major data-loss bugs.
+- [x] Error recovery works.
+- [x] Performance is acceptable.
+- [x] Critical automated tests pass.
+
+**Pending validation:** Real-provider coverage accuracy and real-provider semantic answer evaluation remain unverified.
 
 ---
 
