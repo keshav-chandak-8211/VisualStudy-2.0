@@ -375,7 +375,7 @@ export class MockVisualPlanner implements VisualPlanner {
         sublabel: `Step ${i + 1}`,
         position: { x: 400, y },
         size: { width: 200, height: 80 },
-        sourceRef: this.toSourceRef(concept),
+        sourceRef: this.toSourceRef(concept, input.documentId),
         metadata: { stepNumber: i + 1 },
       };
       elements.push(node);
@@ -441,7 +441,7 @@ export class MockVisualPlanner implements VisualPlanner {
         label: concept.title,
         position: { x: startX + col * 220, y: 200 + row * 140 },
         size: { width: 180, height: 80 },
-        sourceRef: this.toSourceRef(concept),
+        sourceRef: this.toSourceRef(concept, input.documentId),
         metadata: { level: 1, parentId: rootId },
       };
       elements.push(node);
@@ -504,7 +504,7 @@ export class MockVisualPlanner implements VisualPlanner {
           label: cellLabel,
           position: { x: 150 + d * 220, y: 120 + i * 80 },
           size: { width: 200, height: 70 },
-          sourceRef: this.toSourceRef(concept),
+          sourceRef: this.toSourceRef(concept, input.documentId),
           metadata: { gridRow: i + 1, gridCol: d },
         });
       }
@@ -528,6 +528,7 @@ export class MockVisualPlanner implements VisualPlanner {
     const sortedConcepts = [...input.concepts].sort((a, b) => b.confidence - a.confidence);
     const centralConcepts = sortedConcepts.slice(0, 3);
     const otherConcepts = sortedConcepts.slice(3);
+    const nodeIdByConceptNumber = new Map<number, string>();
 
     const centerX = 400;
     const centerY = 300;
@@ -538,6 +539,7 @@ export class MockVisualPlanner implements VisualPlanner {
       const concept = centralConcepts[i];
       const angle = (i / centralConcepts.length) * 2 * Math.PI - Math.PI / 2;
       const nodeId = `core-${i}`;
+      nodeIdByConceptNumber.set(concept.conceptNumber, nodeId);
 
       elements.push({
         type: "node" as const,
@@ -549,7 +551,7 @@ export class MockVisualPlanner implements VisualPlanner {
           y: centerY + Math.sin(angle) * 80,
         },
         size: { width: 160, height: 60 },
-        sourceRef: this.toSourceRef(concept),
+        sourceRef: this.toSourceRef(concept, input.documentId),
         metadata: { importance: "core", centralIndex: i },
       });
     }
@@ -559,6 +561,7 @@ export class MockVisualPlanner implements VisualPlanner {
       const concept = otherConcepts[i];
       const angle = (i / Math.max(1, otherConcepts.length)) * 2 * Math.PI - Math.PI / 2;
       const nodeId = `concept-${i}`;
+      nodeIdByConceptNumber.set(concept.conceptNumber, nodeId);
 
       elements.push({
         type: "node" as const,
@@ -570,7 +573,7 @@ export class MockVisualPlanner implements VisualPlanner {
           y: centerY + Math.sin(angle) * radius,
         },
         size: { width: 140, height: 50 },
-        sourceRef: this.toSourceRef(concept),
+        sourceRef: this.toSourceRef(concept, input.documentId),
         metadata: { importance: "major" },
       });
 
@@ -589,10 +592,9 @@ export class MockVisualPlanner implements VisualPlanner {
     // Add relationship edges
     for (let i = 0; i < Math.min(input.relationships.length, 10); i++) {
       const rel = input.relationships[i];
-      const sourceId = `concept-${rel.sourceConceptNumber - 1}`;
-      const targetId = `concept-${rel.targetConceptNumber - 1}`;
-      if (elements.find((e) => e.id === sourceId && e.type === "node") &&
-          elements.find((e) => e.id === targetId && e.type === "node")) {
+      const sourceId = nodeIdByConceptNumber.get(rel.sourceConceptNumber);
+      const targetId = nodeIdByConceptNumber.get(rel.targetConceptNumber);
+      if (sourceId && targetId) {
         elements.push({
           type: "edge" as const,
           id: `rel-${i}`,
@@ -632,7 +634,7 @@ export class MockVisualPlanner implements VisualPlanner {
         sublabel: concept.content.slice(0, 80),
         position: { x: 100 + i * 180, y: 300 },
         size: { width: 160, height: 100 },
-        sourceRef: this.toSourceRef(concept),
+        sourceRef: this.toSourceRef(concept, input.documentId),
         metadata: { date: concept.metadata?.date, eventIndex: i },
       });
 
@@ -694,7 +696,7 @@ export class MockVisualPlanner implements VisualPlanner {
           y: 300 + Math.sin(angle) * 220,
         },
         size: { width: 140, height: 60 },
-        sourceRef: this.toSourceRef(concept),
+        sourceRef: this.toSourceRef(concept, input.documentId),
       });
 
       elements.push({
@@ -746,7 +748,7 @@ export class MockVisualPlanner implements VisualPlanner {
           y: 300 + Math.sin(angle) * 200,
         },
         size: { width: 120, height: 40 },
-        sourceRef: this.toSourceRef(concept),
+        sourceRef: this.toSourceRef(concept, input.documentId),
       });
 
       elements.push({
@@ -788,7 +790,7 @@ export class MockVisualPlanner implements VisualPlanner {
           y: 100 + Math.floor(i / 5) * 150,
         },
         size: { width: 120, height: 60 },
-        sourceRef: this.toSourceRef(concept),
+        sourceRef: this.toSourceRef(concept, input.documentId),
         metadata: { spatialIndex: i },
       });
     }
@@ -821,9 +823,12 @@ export class MockVisualPlanner implements VisualPlanner {
     };
   }
 
-  private toSourceRef(concept: VisualPlannerInput["concepts"][0]): SourceRef {
+  private toSourceRef(
+    concept: VisualPlannerInput["concepts"][0],
+    documentId: string,
+  ): SourceRef {
     return {
-      documentId: "",
+      documentId,
       pageNumber: concept.pageNumber,
       sourceSpanStart: concept.sourceSpanStart,
       sourceSpanEnd: concept.sourceSpanEnd,
@@ -902,13 +907,12 @@ const VisualPlannerPromptSchema = z.object({
 });
 
 export class AIVisualPlanner implements VisualPlanner {
-  private provider = getAIProvider();
-
   async plan(input: VisualPlannerInput): Promise<VisualPlan> {
     const visualType = await this.selectVisualType(input);
+    const provider = getAIProvider();
 
     const prompt = this.buildPrompt(input, visualType);
-    const response = await this.provider.generateVisualPlan(prompt);
+    const response = await provider.generateVisualPlan(prompt);
 
     // Parse and validate
     const parsed = VisualPlannerPromptSchema.safeParse(response);
@@ -957,7 +961,11 @@ Return structured JSON matching the VisualPlan schema.`;
 // ============================================================================
 
 export function getVisualPlanner(): VisualPlanner {
-  // In production, check for AI provider credentials
-  // For now, use mock planner
+  if (typeof window === "undefined" && process.env.USE_MOCK_PLANNER !== "true") {
+    const provider = process.env.AI_PROVIDER?.trim();
+    if (provider === "nvidia" || provider === "openai") {
+      return new AIVisualPlanner();
+    }
+  }
   return new MockVisualPlanner();
 }

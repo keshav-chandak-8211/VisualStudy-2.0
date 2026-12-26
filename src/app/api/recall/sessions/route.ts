@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireAuth } from "@/lib/supabase/auth";
+import { enforceServerUsageQuota } from "@/lib/auth/usage-limits";
 import { listDocuments } from "@/lib/db/documents";
 import { listDocumentConcepts } from "@/lib/db/document-concepts";
 import { createRecallSession, listRecallSessions } from "@/lib/db/recall";
@@ -16,6 +17,19 @@ export async function GET() {
 export async function POST(request: Request) {
   const user = await requireAuth();
   if (!user) return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
+
+  const existingSessions = await listRecallSessions(user.id);
+  if (existingSessions.error) {
+    return NextResponse.json({ error: existingSessions.error }, { status: 500 });
+  }
+  const todayPrefix = new Date().toISOString().slice(0, 10);
+  const todayCount = existingSessions.data.filter((s) =>
+    s.created_at.startsWith(todayPrefix),
+  ).length;
+  const quota = await enforceServerUsageQuota("recall_sessions_daily", todayCount);
+  if (!quota.allowed) {
+    return NextResponse.json({ error: quota.reason, code: "QUOTA_EXCEEDED" }, { status: 403 });
+  }
 
   const body = await request.json().catch(() => ({}));
   let documentId = typeof body.documentId === "string" ? body.documentId : null;

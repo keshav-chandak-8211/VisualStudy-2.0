@@ -143,18 +143,20 @@ export async function processDocument({
   workspaceId,
   file,
   title,
+  bypassSizeLimit,
 }: {
   userId: string;
   workspaceId: string;
   file: File;
   title: string;
+  bypassSizeLimit?: boolean;
 }): Promise<{
   success: boolean;
   documentId?: string;
   error?: string;
 }> {
   // 1. Validate the uploaded file.
-  const validation = validateUploadFile(file);
+  const validation = validateUploadFile(file, { bypassSizeLimit });
   if (!validation.valid || !validation.file) {
     return { success: false, error: validation.error ?? "Invalid file." };
   }

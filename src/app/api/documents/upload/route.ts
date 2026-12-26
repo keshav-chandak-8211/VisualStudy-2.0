@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
-import { requireAuth } from "@/lib/supabase/auth";
+import { getCurrentUserRole, requireAuth } from "@/lib/supabase/auth";
+import { checkUsageQuota } from "@/lib/auth/usage-limits";
 import { processDocument } from "@/lib/pdf/pipeline";
+import { listDocuments } from "@/lib/db/documents";
 import { getWorkspace } from "@/lib/db/workspaces";
 import { recordLearningActivity } from "@/lib/db/learning-activity";
 
@@ -38,11 +40,26 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Workspace not found." }, { status: 404 });
   }
 
+  const role = await getCurrentUserRole();
+  const existingDocs = await listDocuments(user.id);
+  if (existingDocs.error) {
+    return NextResponse.json({ error: existingDocs.error }, { status: 500 });
+  }
+  const quota = checkUsageQuota({
+    role,
+    resource: "documents",
+    currentUsage: existingDocs.data.length,
+  });
+  if (!quota.allowed) {
+    return NextResponse.json({ error: quota.reason, code: "QUOTA_EXCEEDED" }, { status: 403 });
+  }
+
   const result = await processDocument({
     userId: user.id,
     workspaceId,
     file,
     title,
+    bypassSizeLimit: role === "admin",
   });
 
   if (!result.success) {

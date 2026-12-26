@@ -425,6 +425,7 @@ describe("MockVisualPlanner", () => {
     // Verify source references - should reference original concept IDs from input
     for (const node of nodes) {
       expect(node.sourceRef).toBeDefined();
+      expect(node.sourceRef?.documentId).toBe("doc-1");
       expect(node.sourceRef?.pageNumber).toBeGreaterThan(0);
       // sourceRef.conceptIds should contain the original concept IDs (c1, c2, c3), not generated node IDs
       expect(node.sourceRef?.conceptIds?.length).toBeGreaterThan(0);
@@ -618,6 +619,15 @@ describe("MockVisualPlanner", () => {
     // Should have core nodes with importance metadata
     const coreNodes = nodes.filter((n) => n.metadata?.importance === "core");
     expect(coreNodes.length).toBeGreaterThan(0);
+
+    const relationshipEdge = plan.elements.find(
+      (element) => element.type === "edge" && element.id === "rel-2",
+    );
+    expect(relationshipEdge?.type).toBe("edge");
+    if (relationshipEdge?.type !== "edge") throw new Error("Expected concept relationship edge");
+    const sourceNode = nodes.find((node) => node.id === relationshipEdge?.sourceId);
+    const targetNode = nodes.find((node) => node.id === relationshipEdge?.targetId);
+    expect([sourceNode?.label, targetNode?.label]).toEqual(["Ecosystem", "Decomposer"]);
   });
 
   it("generates timeline with sequential events", async () => {

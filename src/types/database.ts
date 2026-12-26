@@ -31,6 +31,8 @@ export type RecallQuestionType =
   | "relationship"
   | "diagram-reconstruction";
 
+export type UserRole = "student" | "admin";
+
 export type LearningActivityType = "upload" | "visual-edit" | "coverage-check" | "recall";
 
 export interface Database {
@@ -40,18 +42,21 @@ export interface Database {
         Row: {
           id: string;
           display_name: string | null;
+          role: UserRole;
           created_at: string;
           updated_at: string;
         };
         Insert: {
           id: string;
           display_name?: string | null;
+          role?: UserRole;
           created_at?: string;
           updated_at?: string;
         };
         Update: {
           id?: string;
           display_name?: string | null;
+          role?: UserRole;
           created_at?: string;
           updated_at?: string;
         };

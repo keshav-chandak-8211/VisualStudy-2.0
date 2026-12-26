@@ -1,4 +1,5 @@
 import { createServerSupabaseClient } from "./server";
+import type { UserRole } from "@/types/database";
 
 /**
  * Returns the authenticated user for the current request, or null if no
@@ -61,4 +62,52 @@ export async function getCurrentProfile() {
 
   if (error || !data) return null;
   return data;
+}
+
+/**
+ * Resolves the authenticated user's role strictly on the server.
+ * Checks Supabase server-verified app_metadata first, then public.profiles.role.
+ * Never trusts client-provided headers, body fields, or user_metadata.
+ */
+export async function getCurrentUserRole(): Promise<UserRole> {
+  const supabase = await createServerSupabaseClient();
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
+
+  if (authError || !user) return "student";
+
+  if (user.app_metadata?.role === "admin") {
+    return "admin";
+  }
+
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("role")
+    .eq("id", user.id)
+    .single();
+
+  if (!error && data?.role === "admin") {
+    return "admin";
+  }
+
+  return "student";
+}
+
+/**
+ * Returns true only when the server-verified user has the admin role.
+ */
+export async function isAdmin(): Promise<boolean> {
+  return (await getCurrentUserRole()) === "admin";
+}
+
+/**
+ * Returns the authenticated user only when they hold the server-verified admin role.
+ */
+export async function requireAdmin() {
+  const user = await getCurrentUser();
+  if (!user) return null;
+  const admin = await isAdmin();
+  return admin ? user : null;
 }

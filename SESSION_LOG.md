@@ -25,8 +25,8 @@ Never report a feature as complete merely because an agent claims to have implem
 ## 2. Current Project State
 
 **Project:** VisualStudy 2.0  
-**Development status:** M12 release preparation in progress  
-**Current milestone:** M12 — Release Preparation  
+**Development status:** M12 release preparation in progress; M13 real-provider validation blocked  
+**Current milestone:** M13 — Real AI Validation (provider-independent checks verified; live evaluation blocked)  
 **Initial development agent:** Antigravity  
 **Next planned agent:** Codex  
 **Optional agent:** Cline
@@ -1004,6 +1004,95 @@ Release-preparation checkpoint ready; production deployment remains awaiting app
 
 #### Handoff status
 Security fixes ready for checkpoint.
+
+---
+
+### Session 016 — M13 Provider-Independent Validation
+
+**Date:** 2026-12-26  
+**Agent:** Copilot SDK  
+**Milestone:** M13 — Real AI Validation  
+**Git branch:** main  
+**Git commit:** fba5a6f (worktree changes remain uncommitted)
+
+#### Work completed
+- Updated mock extraction to use explicit `[page N]` markers instead of estimating source pages by line position.
+- Fixed mock concept-map edges to target the nodes for their referenced concept numbers.
+- Added provider-independent regressions for NCERT source-page traceability, relationship persistence mapping, mock diagram source references, and mock recall.
+- Updated the roadmap, task tracker, and quality/release reports to separate mock engineering verification from real-provider accuracy.
+
+#### Verification
+- Focused provider-independent suite against local `jesc106.pdf`: 36/36 tests passed.
+- `pnpm check` with local NCERT traceability enabled and live-provider test disabled: passed.
+- Full suite: 232 passed, 1 opt-in live-provider test skipped.
+- Typecheck, lint, and production build passed.
+- No live AI requests were made during this session.
+- No commit was created; all existing worktree changes were preserved.
+
+#### Incomplete work and blockers
+- Real-provider concept extraction, terminology preservation, diagram relationships, and semantic recall quality remain unverified. The last approved provider request returned HTTP 402; no further live requests are authorized.
+- M12 production configuration, deployment, and production authentication verification remain incomplete.
+- No subsequent milestone is defined; do not advance while M13 real-provider acceptance criteria remain unmet.
+
+#### Handoff status
+Provider-independent M13 checks are verified. M13 remains blocked and the project is not ready to advance to a subsequent milestone.
+
+---
+### Session 017 — Codebase Audit & API Key Implementation Fixes
+
+**Date:** 2026-12-26  
+**Agent:** Antigravity  
+**Milestone:** Post-M12 / M13 audit  
+**Git branch:** main  
+**Git commit:** fba5a6f (uncommitted worktree changes)  
+
+#### Objective
+Audit the documentation, changelogs, and codebase after external-agent handoff, and fix errors in the AI provider / API key implementation.
+
+#### Findings & Fixes
+- **Silent mock fallback (`src/lib/ai/provider.ts`):** `getAIProvider()` previously returned `MockAIProvider` silently when `AI_PROVIDER` was `"nvidia"` or `"openai"` with a missing key or `AI_MODEL`. Updated to throw explicit configuration errors naming the missing environment variable.
+- **Provider error handling & retry bugs (`src/lib/ai/openai-compatible-provider.ts`):**
+  - Fixed HTTP `401/403` error message hardcoding `OPENAI_API_KEY` even when `name === "nvidia"` (now names `NVIDIA_API_KEY` or `OPENAI_API_KEY` appropriately).
+  - Prevented permanent errors (`400`, `401`, `402`, `403`, `404`, invalid JSON schema) from being retried `maxRetries` times.
+  - Added automatic fallback to omit `response_format: { type: "json_object" }` when a provider returns HTTP `400` on the first attempt.
+  - Trimmed `apiKey`, `model`, and `baseUrl` in constructor and `parseServerEnv()` (`src/lib/env.ts`).
+- **Visual planner provider wiring (`src/lib/visual/planner.ts`):** Updated `getVisualPlanner()` to select `AIVisualPlanner` when `AI_PROVIDER` is `"nvidia"` or `"openai"` (unless `USE_MOCK_PLANNER=true`), and made `AIVisualPlanner` resolve `getAIProvider()` lazily in `plan()`.
+- **Tests added:** `src/tests/ai-provider-config.test.ts` and expanded `src/tests/openai-provider-errors.test.ts`.
+
+#### Verification
+- `pnpm.cmd typecheck`: Passed (`tsc --noEmit`).
+- `pnpm.cmd lint`: Passed (`eslint`, 0 errors).
+- `pnpm.cmd test`: 30 test files passed, 1 opt-in live-provider file skipped (`237 passed | 2 skipped`).
+- `pnpm.cmd build`: Passed (`next build`, 25 routes).
+
+---
+### Session 018 — Owner/Admin Role & Usage Quota Bypass
+
+**Date:** 2026-12-26  
+**Agent:** Antigravity  
+**Milestone:** Post-M12 owner/admin access  
+**Git branch:** main  
+**Git commit:** Uncommitted worktree changes  
+
+#### Objective
+Implement a secure `admin` role for the owner account that bypasses all student usage quotas and plan restrictions, enforced strictly server-side with protection against client role escalation.
+
+#### Work completed
+- Added `supabase/migrations/000012_admin_role_and_quotas.sql` adding `profiles.role` (`'student' | 'admin'`, default `'student'`) and a `BEFORE INSERT OR UPDATE` trigger (`prevent_client_role_escalation`) blocking authenticated client role changes while allowing promotion via Supabase Dashboard (`postgres`/`supabase_admin`) or `service_role`.
+- Updated `src/types/database.ts` with `UserRole` and `profiles.role`.
+- Added `getCurrentUserRole()`, `isAdmin()`, and `requireAdmin()` in `src/lib/supabase/auth.ts` (server-side resolution only, never trusting `user_metadata` or client input).
+- Added `src/lib/auth/usage-limits.ts` (`STUDENT_USAGE_LIMITS`, `checkUsageQuota()`, `enforceServerUsageQuota()`).
+- Wired server-side quota enforcement and admin bypass into `POST /api/workspaces`, `POST /api/documents/upload` (including `bypassSizeLimit` in `validateUploadFile` / `processDocument`), and `POST /api/recall/sessions`.
+- Added tests in `src/tests/admin-role-quotas.test.ts` and `src/tests/migrations.test.ts`.
+
+#### Verification
+- `pnpm.cmd typecheck`: Passed.
+- `pnpm.cmd lint`: Passed (0 errors).
+- `pnpm.cmd test`: 31 test files passed, 1 skipped (`244 passed | 2 skipped`).
+- `pnpm.cmd build`: Passed (`next build`, 25 routes).
+
+#### Pending deployment step
+- Apply `supabase/migrations/000012_admin_role_and_quotas.sql` to the remote Supabase project and promote the owner account via Supabase Dashboard SQL Editor or Table Editor.
 
 ---
 ## 8. Maintenance Rules

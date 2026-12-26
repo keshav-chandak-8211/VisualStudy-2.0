@@ -33,6 +33,7 @@ describe("Auth pages", () => {
       document.querySelector('input[type="password"]'),
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /sign in/i })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /forgot password/i })).toBeInTheDocument();
   });
 
   it("renders register page with name, email, and password fields", () => {

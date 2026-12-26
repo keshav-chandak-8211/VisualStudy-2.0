@@ -16,6 +16,8 @@ function LoginContent() {
   const [formData, setFormData] = useState<LoginFormData>({ email: "", password: "" });
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [isResending, setIsResending] = useState(false);
+  const [resendStatus, setResendStatus] = useState<string | null>(null);
   const router = useRouter();
   const searchParams = useSearchParams();
   const confirmationPending = searchParams.get("confirmation") === "pending";
@@ -52,6 +54,26 @@ function LoginContent() {
     }
   };
 
+  async function resendConfirmation() {
+    if (!formData.email.trim() || isResending) return;
+    setIsResending(true);
+    setResendStatus(null);
+    try {
+      const response = await fetch("/api/auth/resend-confirmation", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: formData.email }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error ?? "Could not resend confirmation.");
+      setResendStatus("Confirmation email sent.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not resend confirmation.");
+    } finally {
+      setIsResending(false);
+    }
+  }
+
   return (
     <Card className="w-full max-w-md mx-auto">
       <div className="p-6">
@@ -60,6 +82,15 @@ function LoginContent() {
         {confirmationPending ? (
           <div className="mb-6 rounded-md border border-[var(--vs-border)] bg-[var(--vs-surface-muted)] p-3 text-xs text-[var(--vs-text-muted)]">
             Account created. Confirm the verification email before signing in.
+            {resendStatus ? <p className="mt-2">{resendStatus}</p> : null}
+            <button
+              type="button"
+              onClick={resendConfirmation}
+              disabled={isResending || !formData.email.trim()}
+              className="mt-2 text-[var(--vs-accent)] hover:underline disabled:opacity-50"
+            >
+              {isResending ? "Resending..." : "Resend confirmation"}
+            </button>
           </div>
         ) : null}
 
@@ -122,6 +153,11 @@ function LoginContent() {
             className="text-[var(--vs-accent)] hover:underline"
           >
             Create one
+          </a>
+        </p>
+        <p className="mt-3 text-center text-xs">
+          <a href="/auth/forgot-password" className="text-[var(--vs-accent)] hover:underline">
+            Forgot password?
           </a>
         </p>
       </div>

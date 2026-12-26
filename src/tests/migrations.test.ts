@@ -195,3 +195,35 @@ describe("Cross-table RLS hardening migration", () => {
     expect(sql).toContain("where documents.id = learning_activity.document_id");
   });
 });
+
+describe("Local auth email testing configuration", () => {
+  const sql = readFileSync("supabase/config.toml", "utf8");
+
+  it("enables local Inbucket mail capture", () => {
+    expect(sql).toContain("[inbucket]");
+    expect(sql).toContain("enabled = true");
+  });
+
+  it("keeps hosted confirmation behavior configurable", () => {
+    expect(sql).toContain("[auth.email]");
+    expect(sql).toContain("enable_confirmations = true");
+  });
+});
+
+describe("Admin role and privilege escalation guard migration", () => {
+  const sql = readFileSync(
+    "supabase/migrations/000012_admin_role_and_quotas.sql",
+    "utf8",
+  );
+
+  it("adds constrained role column defaulting to student", () => {
+    expect(sql).toContain("add column if not exists role text not null default 'student'");
+    expect(sql).toContain("check (role in ('student', 'admin'))");
+  });
+
+  it("blocks authenticated client role escalation via trigger", () => {
+    expect(sql).toContain("prevent_client_role_escalation");
+    expect(sql).toContain("before insert or update on public.profiles");
+    expect(sql).toContain("Only database administrators may change account roles");
+  });
+});

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { validateTransactionalEmailForEnvironment } from "@/lib/auth/email-testing";
 
 interface RegisterBody {
   email: string;
@@ -26,6 +27,11 @@ export async function POST(request: Request) {
         { error: "Password must be at least 8 characters." },
         { status: 400 },
       );
+    }
+
+    const emailValidation = validateTransactionalEmailForEnvironment(body.email);
+    if (!emailValidation.valid) {
+      return NextResponse.json({ error: emailValidation.error }, { status: 400 });
     }
 
     const supabase = await createServerSupabaseClient();

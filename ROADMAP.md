@@ -54,6 +54,7 @@ Do not request approval for every small implementation decision.
 | M10 | Progress and Learning Experience | Medium |
 | M11 | Reliability, Security and Performance | Critical |
 | M12 | Release Preparation | Critical |
+| M13 | Real AI Validation | Critical validation gate |
 
 These milestones represent the proposed sequence, not fixed deadlines.
 
@@ -373,6 +374,29 @@ Completion criteria:
 
 ---
 
+### M13 — Real AI Validation
+
+**Objective:** Measure educational extraction and evaluation quality with a real provider, while keeping mock results explicitly separate.
+
+Tasks:
+- Configure a provider and model with available billing.
+- Evaluate actual CBSE/NCERT chapters.
+- Measure concept extraction and source-page traceability.
+- Measure terminology preservation and missing-concept recall.
+- Review relationship and diagram correctness against source material.
+- Evaluate representative paraphrased and incomplete recall answers.
+- Record measurable results, failures, and prompt/schema changes in `AI_QUALITY_REPORT.md`.
+
+Completion criteria:
+- A real-provider run completes against representative source chapters.
+- Concept coverage, terminology preservation, and recall evaluation are measured against reviewed source answers.
+- Relationship and diagram claims are verified against the source, not only schema-valid output.
+- Failures and limitations are documented; mock results are not represented as real-provider accuracy.
+
+**Current status:** Provider-independent regressions and local NCERT source-page traceability are verified. Real-provider validation is blocked by provider billing (HTTP 402); M13 is not complete.
+
+---
+
 ## 4. Dependency Order
 
 The following dependencies must be respected:
@@ -395,6 +419,8 @@ M0 → M1 → M2 → M3 → M4 → M5 → M6
 Some work may overlap when dependencies are stable, but avoid parallel agents editing the same working tree.
 
 M7, M8, and M9 may be developed in a different order if technical dependencies justify it.
+
+M13 is a validation gate for educational AI quality, not a substitute for M12 deployment readiness. Do not claim real-provider accuracy or advance to a subsequent milestone until the M13 criteria are met.
 
 ---
 

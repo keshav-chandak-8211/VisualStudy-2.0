@@ -32,6 +32,9 @@ vi.mock("@/lib/db/document-topics", () => ({
 vi.mock("@/lib/db/document-concepts", () => ({
   bulkInsertDocumentConcepts: vi.fn(),
 }));
+vi.mock("@/lib/db/document-concept-relationships", () => ({
+  bulkInsertDocumentConceptRelationships: vi.fn(),
+}));
 vi.mock("@/lib/ai", () => ({
   getAIProvider: vi.fn(() => ({
     name: "mock",
@@ -67,6 +70,7 @@ import { bulkInsertDocumentChapters } from "@/lib/db/document-chapters";
 import { bulkInsertDocumentSections } from "@/lib/db/document-sections";
 import { bulkInsertDocumentTopics } from "@/lib/db/document-topics";
 import { bulkInsertDocumentConcepts } from "@/lib/db/document-concepts";
+import { bulkInsertDocumentConceptRelationships } from "@/lib/db/document-concept-relationships";
 import { getAIProvider } from "@/lib/ai";
 
 const mockReadAllPersistedPages = vi.mocked(readAllPersistedPages) as Mock;
@@ -74,6 +78,9 @@ const mockBulkInsertChapters = vi.mocked(bulkInsertDocumentChapters) as Mock;
 const mockBulkInsertSections = vi.mocked(bulkInsertDocumentSections) as Mock;
 const mockBulkInsertTopics = vi.mocked(bulkInsertDocumentTopics) as Mock;
 const mockBulkInsertConcepts = vi.mocked(bulkInsertDocumentConcepts) as Mock;
+const mockBulkInsertRelationships = vi.mocked(
+  bulkInsertDocumentConceptRelationships,
+) as Mock;
 const mockGetAIProvider = vi.mocked(getAIProvider) as Mock;
 
 const userId = "user-1";
@@ -134,6 +141,7 @@ const installDefaults = () => {
   mockBulkInsertSections.mockResolvedValue({ data: [], error: null });
   mockBulkInsertTopics.mockResolvedValue({ data: [], error: null });
   mockBulkInsertConcepts.mockResolvedValue({ data: [], error: null });
+  mockBulkInsertRelationships.mockResolvedValue({ data: [], error: null });
   mockGetAIProvider.mockReturnValue({
     name: "mock",
     extractStructure: vi.fn().mockResolvedValue({
@@ -179,6 +187,92 @@ describe("processDocument", () => {
     expect(mockUpdateDocument).toHaveBeenCalledWith(userId, documentId, {
       status: "ready",
     });
+  });
+
+  it("preserves source pages and maps extracted relationships to persisted concept IDs", async () => {
+    mockReadAllPersistedPages.mockResolvedValue({
+      fullText: "[page 2]\nNutrition leads to energy for life processes.",
+      pages: [{ pageNumber: 2, text: "Nutrition leads to energy for life processes." }],
+      error: undefined,
+    });
+    mockBulkInsertConcepts.mockResolvedValue({
+      data: [
+        { concept_number: 1, id: "concept-uuid-1" },
+        { concept_number: 2, id: "concept-uuid-2" },
+      ],
+      error: null,
+    });
+    mockGetAIProvider.mockReturnValue({
+      name: "mock",
+      extractStructure: vi.fn().mockResolvedValue({
+        chapters: [],
+        sections: [],
+        topics: [],
+        concepts: [
+          {
+            conceptNumber: 1,
+            conceptType: "process",
+            title: "Nutrition",
+            content: "Nutrition leads to energy for life processes.",
+            pageNumber: 2,
+            confidence: 0.4,
+            sourceSpanStart: 2,
+            sourceSpanEnd: 2,
+          },
+          {
+            conceptNumber: 2,
+            conceptType: "relationship",
+            title: "Energy",
+            content: "Energy supports life processes.",
+            pageNumber: 2,
+            confidence: 0.4,
+            sourceSpanStart: 2,
+            sourceSpanEnd: 2,
+          },
+        ],
+        relationships: [
+          {
+            sourceConceptNumber: 1,
+            targetConceptNumber: 2,
+            relationshipType: "leads-to",
+            confidence: 0.4,
+            sourceSpanStart: 2,
+            sourceSpanEnd: 2,
+          },
+        ],
+      }),
+    });
+
+    const result = await processDocument({
+      userId,
+      workspaceId,
+      file,
+      title: "NCERT chapter",
+    });
+
+    expect(result.success).toBe(true);
+    expect(mockBulkInsertConcepts).toHaveBeenCalledWith(
+      userId,
+      documentId,
+      expect.arrayContaining([
+        expect.objectContaining({
+          title: "Nutrition",
+          page_number: 2,
+          source_span_start: 2,
+          source_span_end: 2,
+        }),
+      ]),
+    );
+    expect(mockBulkInsertRelationships).toHaveBeenCalledWith(userId, documentId, [
+      {
+        source_concept_id: "concept-uuid-1",
+        target_concept_id: "concept-uuid-2",
+        relationship_type: "leads-to",
+        confidence: 0.4,
+        source_span_start: 2,
+        source_span_end: 2,
+      },
+    ]);
   });
 
   it("skips already-completed stages (idempotent resume)", async () => {

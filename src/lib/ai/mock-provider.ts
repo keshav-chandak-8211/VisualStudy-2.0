@@ -126,13 +126,14 @@ export class MockAIProvider implements AIProvider {
           chapters[chapters.length - 1].sourceSpanEnd = this.estimatePage(
             i,
             lines.length,
-            pageCount
+            pageCount,
+            lines,
           );
         }
 
         currentChapter++;
         const title = match[2].trim() || `Chapter ${currentChapter}`;
-        const pageNum = this.estimatePage(i, lines.length, pageCount);
+        const pageNum = this.estimatePage(i, lines.length, pageCount, lines);
 
         chapters.push({
           chapterNumber: currentChapter,
@@ -169,7 +170,7 @@ export class MockAIProvider implements AIProvider {
       if (match) {
         sectionCounter++;
         const title = match[2].trim();
-        const pageNum = this.estimatePage(i, lines.length, pageCount);
+        const pageNum = this.estimatePage(i, lines.length, pageCount, lines);
 
         // Assign to current chapter
         chapters.find(
@@ -232,7 +233,7 @@ export class MockAIProvider implements AIProvider {
 
       if (hasKeyword || isHeading) {
         topicCounter++;
-        const pageNum = this.estimatePage(i, lines.length, pageCount);
+        const pageNum = this.estimatePage(i, lines.length, pageCount, lines);
 
         topics.push({
           topicNumber: topicCounter,
@@ -268,11 +269,12 @@ export class MockAIProvider implements AIProvider {
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i].trim();
       const lowerLine = line.toLowerCase();
+      if (/^chapter\s+\d+\b/i.test(line)) continue;
 
       for (const { type, patterns } of conceptPatterns) {
         if (patterns.some((p) => lowerLine.includes(p)) && line.length > 20) {
           conceptCounter++;
-          const pageNum = this.estimatePage(i, lines.length, pageCount);
+          const pageNum = this.estimatePage(i, lines.length, pageCount, lines);
 
           concepts.push({
             conceptNumber: conceptCounter,
@@ -324,7 +326,18 @@ export class MockAIProvider implements AIProvider {
     return relationships;
   }
 
-  private estimatePage(lineIndex: number, totalLines: number, pageCount: number): number {
+  private estimatePage(
+    lineIndex: number,
+    totalLines: number,
+    pageCount: number,
+    lines: string[],
+  ): number {
+    for (let i = lineIndex; i >= 0; i--) {
+      const marker = lines[i].trim().match(/^\[page\s+(\d+)\]$/i);
+      if (marker) {
+        return Math.max(1, Math.min(pageCount, Number(marker[1])));
+      }
+    }
     if (totalLines === 0) return 1;
     const progress = lineIndex / totalLines;
     return Math.max(1, Math.min(pageCount, Math.ceil(progress * pageCount)));

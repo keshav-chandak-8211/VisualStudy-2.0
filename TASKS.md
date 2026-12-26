@@ -1,8 +1,8 @@
 # TASKS.md
 # VisualStudy 2.0 — Development Task Tracker
 
-**Project status:** M12 release preparation in progress  
-**Current milestone:** M12 — Release Preparation  
+**Project status:** M12 release preparation in progress; M13 real-provider validation blocked  
+**Current milestone:** M13 — Real AI Validation (provider-independent checks verified; live evaluation blocked)  
 **Primary development agent:** Antigravity
 
 ---
@@ -35,7 +35,8 @@ Do not mark tasks complete based solely on implementation or an agent's claim.
 | Development roadmap | Documented |
 | Agent instructions | Documented |
 | Decision register | Documented |
-| Actual application implementation | M0 foundation initialized |
+| Actual application implementation | M0–M12 implemented; production release tasks remain incomplete |
+| M13 real-provider educational accuracy | Blocked by provider billing; no accuracy claim |
 | Initial repository inspection | Completed |
 
 The documentation being complete does not mean the corresponding application features have been implemented.
@@ -452,3 +453,30 @@ This file is the live status tracker.
 The roadmap defines what should be built. This file records what has actually been built and verified.
 
 Never confuse planned functionality with completed functionality.
+
+---
+
+## 19. M13 — Real AI Validation
+
+**Objective:** Measure real-provider educational accuracy on representative CBSE/NCERT content. Provider-independent tests are engineering evidence only and do not satisfy this milestone.
+
+### Provider-independent verification
+
+- [x] Honor explicit `[page N]` markers in mock extraction references.
+- [x] Verify local `jesc106.pdf` extraction and mock concept evidence against the exact source page.
+- [x] Verify extracted relationship endpoints, source pages, and persistence mapping to concept UUIDs.
+- [x] Verify mock diagram generation retains document, page, and concept references.
+- [x] Verify recall questions retain source-page references and deterministic evaluation works.
+- [x] Run focused provider-independent M13 tests against the local NCERT chapter.
+
+### Real-provider validation
+
+- [!] Complete real-provider CBSE/NCERT extraction and measure concept/terminology coverage.
+- [!] Validate semantic answer evaluation and diagram relationships against reviewed source answers.
+- [!] Record measurable real-provider results and failures in `AI_QUALITY_REPORT.md`.
+
+**Blocker:** The approved OpenCode Zen DeepSeek V4 Pro request returned HTTP 402. No further live requests are authorized; no real-provider quality results were obtained.
+
+**Verification:** Focused provider-independent suite passed 36/36 tests, including the actual local NCERT PDF. The complete `pnpm check` result is recorded in the latest `SESSION_LOG.md` entry.
+
+**Next step:** Resume M13 only after provider billing/access is available and the user authorizes another live evaluation. Do not advance to a subsequent milestone before the M13 acceptance criteria are met.

@@ -33,9 +33,11 @@ Local development QA passed for the core routes and isolated test accounts. Real
 
 ## Real-Provider AI Status
 
-The environment has no configured provider/model or NVIDIA/OpenAI key. Real-provider chapter coverage and semantic-answer accuracy are not verified.
+OpenCode Zen is configured locally through the OpenAI-compatible provider with DeepSeek V4 Pro. The approved NCERT chapter call returned HTTP 402, so no real-provider chapter coverage or semantic-answer accuracy results were produced. Real-provider validation remains blocked by provider billing.
 
 The deterministic representative tests pass, but they do not prove real-provider educational accuracy.
+
+Provider-independent M13 checks verified local NCERT page traceability, relationship persistence mapping, mock diagram source references, and mock recall source references. These checks do not replace real-provider educational validation.
 
 ## Security and Regression Status
 
