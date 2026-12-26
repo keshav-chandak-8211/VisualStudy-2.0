@@ -9,6 +9,7 @@ import {
   createDocument,
   updateDocument,
   getDocument,
+  getDocumentByStoragePath,
 } from "@/lib/db/documents";
 import {
   createProcessingJob,
@@ -168,7 +169,7 @@ export async function processDocument({
   }
 
   // 3. Create (or reuse) the document record.
-  const { data: existingDocData } = await getDocument(userId, uploadResult.path);
+  const { data: existingDocData } = await getDocumentByStoragePath(userId, uploadResult.path);
   let documentId = existingDocData?.id;
 
   if (!documentId) {
@@ -342,13 +343,41 @@ export async function processDocument({
           if (conceptsResult.error) {
             throw new Error(`Failed to persist concepts: ${conceptsResult.error}`);
           }
-        }
 
-        if (result.relationships.length > 0) {
-          // Note: relationships reference concept numbers, not IDs.
-          // In a real implementation, we'd map concept numbers to UUIDs.
-          // For mock provider, we'll skip relationship persistence since it needs ID mapping.
-          // TODO: Implement concept number -> UUID mapping for relationships.
+          if (result.relationships.length > 0) {
+            const conceptIdByNumber = new Map(
+              (conceptsResult.data ?? []).map((concept) => [
+                concept.concept_number,
+                concept.id,
+              ]),
+            );
+            const relationshipRows = result.relationships
+              .map((relationship) => {
+                const sourceId = conceptIdByNumber.get(relationship.sourceConceptNumber);
+                const targetId = conceptIdByNumber.get(relationship.targetConceptNumber);
+                if (!sourceId || !targetId) return null;
+                return {
+                  source_concept_id: sourceId,
+                  target_concept_id: targetId,
+                  relationship_type: relationship.relationshipType,
+                  confidence: relationship.confidence,
+                  source_span_start: relationship.sourceSpanStart ?? null,
+                  source_span_end: relationship.sourceSpanEnd ?? null,
+                };
+              })
+              .filter((relationship): relationship is NonNullable<typeof relationship> => relationship !== null);
+
+            if (relationshipRows.length > 0) {
+              const relationshipsResult = await bulkInsertDocumentConceptRelationships(
+                userId,
+                documentId,
+                relationshipRows,
+              );
+              if (relationshipsResult.error) {
+                throw new Error(`Failed to persist concept relationships: ${relationshipsResult.error}`);
+              }
+            }
+          }
         }
       }
 

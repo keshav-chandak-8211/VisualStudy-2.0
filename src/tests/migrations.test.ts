@@ -172,3 +172,26 @@ describe("M10 progress migration", () => {
     expect(sql).toContain("using (auth.uid() = user_id)");
   });
 });
+
+describe("Cross-table RLS hardening migration", () => {
+  const sql = readFileSync(
+    "supabase/migrations/000011_cross_table_rls_hardening.sql",
+    "utf8",
+  );
+
+  it("checks workspace ownership for documents", () => {
+    expect(sql).toContain("where workspaces.id = documents.workspace_id");
+  });
+
+  it("checks document ownership for processing and educational data", () => {
+    expect(sql).toContain("where documents.id = processing_jobs.document_id");
+    expect(sql).toContain("where documents.id = document_concepts.document_id");
+  });
+
+  it("checks parent ownership for diagrams, reports, recalls, and activity", () => {
+    expect(sql).toContain("where diagrams.id = diagram_versions.diagram_id");
+    expect(sql).toContain("where coverage_reports.id = coverage_findings.report_id");
+    expect(sql).toContain("where recall_sessions.id = recall_attempts.session_id");
+    expect(sql).toContain("where documents.id = learning_activity.document_id");
+  });
+});

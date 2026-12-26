@@ -178,8 +178,11 @@ export async function readAllPersistedPages({
   for (let pageNum = 1; pageNum <= pageCount; pageNum++) {
     const result = await readPersistedPage({ userId, documentId, pageNumber: pageNum });
     if (result.error || !result.text) {
-      // Skip missing pages but continue
-      continue;
+      return {
+        fullText: "",
+        pages: [],
+        error: result.error ?? `Page ${pageNum} could not be read.`,
+      };
     }
     pages.push({ pageNumber: pageNum, text: result.text });
     fullText += `[page ${pageNum}]\n${result.text}\n\n`;

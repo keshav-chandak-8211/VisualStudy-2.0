@@ -9,6 +9,7 @@ export {
 export {
   listDocuments,
   getDocument,
+  getDocumentByStoragePath,
   createDocument,
   updateDocument,
   deleteDocument,

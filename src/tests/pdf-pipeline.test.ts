@@ -7,6 +7,7 @@ vi.mock("@/lib/supabase/storage", () => ({
 vi.mock("@/lib/db/documents", () => ({
   createDocument: vi.fn(),
   getDocument: vi.fn(),
+  getDocumentByStoragePath: vi.fn(),
   updateDocument: vi.fn(),
 }));
 vi.mock("@/lib/db/processing-jobs", () => ({
@@ -46,7 +47,12 @@ vi.mock("@/lib/ai", () => ({
 
 import { processDocument } from "@/lib/pdf/pipeline";
 import { uploadDocument } from "@/lib/supabase/storage";
-import { createDocument, getDocument, updateDocument } from "@/lib/db/documents";
+import {
+  createDocument,
+  getDocument,
+  getDocumentByStoragePath,
+  updateDocument,
+} from "@/lib/db/documents";
 import {
   createProcessingJob,
   getProcessingJobByDocumentAndStage,
@@ -81,6 +87,7 @@ const file = new File([Buffer.from("dummy pdf")], "doc.pdf", {
 
 const mockUpload = vi.mocked(uploadDocument) as Mock;
 const mockGetDocument = vi.mocked(getDocument) as Mock;
+const mockGetDocumentByStoragePath = vi.mocked(getDocumentByStoragePath) as Mock;
 const mockCreateDocument = vi.mocked(createDocument) as Mock;
 const mockUpdateDocument = vi.mocked(updateDocument) as Mock;
 const mockCreateJob = vi.mocked(createProcessingJob) as Mock;
@@ -96,9 +103,11 @@ const installDefaults = () => {
   });
   // First call: no existing document (create new)
   // Subsequent calls: document exists with page_count
-  mockGetDocument
-    .mockResolvedValueOnce({ data: null, error: null })
-    .mockResolvedValue({ data: { id: documentId, page_count: 2 }, error: null });
+  mockGetDocument.mockResolvedValue({
+    data: { id: documentId, page_count: 2 },
+    error: null,
+  });
+  mockGetDocumentByStoragePath.mockResolvedValue({ data: null, error: null });
   mockCreateDocument.mockResolvedValue({ data: { id: documentId }, error: null });
   mockGetJobByDocAndStage.mockResolvedValue({
     data: null,
@@ -151,7 +160,7 @@ describe("processDocument", () => {
       title: "Doc",
     });
 
-    expect(result.success).toBe(true);
+    expect(result).toEqual({ success: true, documentId });
     expect(result.documentId).toBe(documentId);
     expect(mockUpload).toHaveBeenCalledTimes(1);
     expect(mockCreateDocument).toHaveBeenCalledWith(
@@ -185,7 +194,7 @@ describe("processDocument", () => {
       title: "Doc",
     });
 
-    expect(result.success).toBe(true);
+    expect(result).toEqual({ success: true, documentId });
     expect(mockExtractPdfText).not.toHaveBeenCalled();
   });
 

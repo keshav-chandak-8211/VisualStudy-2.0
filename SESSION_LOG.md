@@ -970,6 +970,42 @@ Ready for M11 checkpoint; next milestone M12.
 Release-preparation checkpoint ready; production deployment remains awaiting approval.
 
 ---
+### Session 015 — Security Review Fixes
+
+**Date:** 2026-12-26
+**Agent:** Copilot SDK
+**Milestone:** Post-M12 security hardening
+**Git branch:** main
+**Git commit:** Pending security fixes checkpoint
+
+#### Work completed
+- Verified workspace ownership before PDF document creation.
+- Added deterministic PDF storage paths for resumable duplicate reuse.
+- Changed page reads to fail the stage when any persisted page is missing or unreadable.
+- Persisted concept relationships through concept-number to UUID mapping.
+- Changed recall evaluation to derive the expected answer from the owned document concept instead of client input.
+- Added migration `000011_cross_table_rls_hardening.sql` for parent-row ownership checks across M2–M10 tables.
+- Added migration coverage tests for cross-table RLS and corrected PDF pipeline tests.
+
+#### Verification
+- `pnpm check`: Passed.
+- 214 tests passed across 24 test files.
+- Typecheck passed.
+- Lint passed with 55 existing warnings and no errors.
+- Production build passed.
+- Migration `000011` applied to the development Supabase project.
+- Remote migration state is up to date.
+- Hardened RLS policy expressions verified through direct database inspection.
+
+#### Remaining pending validation
+- Real-provider coverage accuracy.
+- Real-provider semantic answer evaluation.
+- Production deployment and production authentication.
+
+#### Handoff status
+Security fixes ready for checkpoint.
+
+---
 ## 8. Maintenance Rules
 
 - Add new sessions at the end.

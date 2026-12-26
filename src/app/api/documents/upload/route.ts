@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireAuth } from "@/lib/supabase/auth";
 import { processDocument } from "@/lib/pdf/pipeline";
+import { getWorkspace } from "@/lib/db/workspaces";
 import { recordLearningActivity } from "@/lib/db/learning-activity";
 
 /**
@@ -30,6 +31,11 @@ export async function POST(request: Request) {
   }
   if (!title) {
     return NextResponse.json({ error: "title is required." }, { status: 400 });
+  }
+
+  const workspace = await getWorkspace(user.id, workspaceId);
+  if (workspace.error || !workspace.data) {
+    return NextResponse.json({ error: "Workspace not found." }, { status: 404 });
   }
 
   const result = await processDocument({
