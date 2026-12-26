@@ -976,7 +976,7 @@ Release-preparation checkpoint ready; production deployment remains awaiting app
 **Agent:** Copilot SDK
 **Milestone:** Post-M12 security hardening
 **Git branch:** main
-**Git commit:** Pending security fixes checkpoint
+**Git commit:** 4c2630f
 
 #### Work completed
 - Verified workspace ownership before PDF document creation.
