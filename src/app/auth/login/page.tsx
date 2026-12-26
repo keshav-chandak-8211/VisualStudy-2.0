@@ -21,6 +21,11 @@ function LoginContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const confirmationPending = searchParams.get("confirmation") === "pending";
+  const nextParam = searchParams.get("next");
+  const targetPath =
+    nextParam && nextParam.startsWith("/") && !nextParam.startsWith("//")
+      ? nextParam
+      : "/workspace";
 
   const handleChange = (field: keyof LoginFormData, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -47,7 +52,13 @@ function LoginContent() {
         return;
       }
 
-      router.push("/workspace");
+      // Full navigation ensures fresh session cookies are sent and bypasses stale unauthenticated Router Cache entries.
+      if (typeof window !== "undefined") {
+        window.location.assign(targetPath);
+      } else {
+        router.replace(targetPath);
+        router.refresh();
+      }
     } catch {
       setError("An unexpected error occurred. Please try again.");
       setIsLoading(false);

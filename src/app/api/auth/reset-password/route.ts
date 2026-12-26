@@ -11,7 +11,8 @@ export async function POST(request: Request) {
   }
 
   const supabase = await createServerSupabaseClient();
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+  const configuredUrl = process.env.NEXT_PUBLIC_APP_URL?.trim();
+  const appUrl = configuredUrl || new URL(request.url).origin;
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
     redirectTo: `${appUrl.replace(/\/$/, "")}/auth/callback?next=/auth/reset-password`,
   });

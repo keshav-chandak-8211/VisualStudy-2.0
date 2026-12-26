@@ -1095,6 +1095,32 @@ Implement a secure `admin` role for the owner account that bypasses all student 
 - Apply `supabase/migrations/000012_admin_role_and_quotas.sql` to the remote Supabase project and promote the owner account via Supabase Dashboard SQL Editor or Table Editor.
 
 ---
+### Session 019 — Production Authentication Logout-Loop Fix
+
+**Date:** 2026-12-26  
+**Agent:** Antigravity  
+**Milestone:** Post-M12 production auth hotfix  
+**Git branch:** main  
+**Git commit:** Pending push  
+
+#### Objective
+Resolve the production authentication logout loop on Vercel across login, auth callback, proxy session refresh, and protected routes.
+
+#### Root Causes & Fixes
+- `src/lib/env.ts`: `isSupabaseConfigured()` previously failed when `NEXT_PUBLIC_APP_URL` was invalid/padded, causing `updateSession()` to treat every request as unauthenticated; trimmed and isolated Supabase URL/anon-key validation.
+- `src/app/api/auth/login/route.ts` & `src/app/auth/callback/route.ts`: Wrote Supabase session cookies directly onto the outgoing `NextResponse` / `NextResponse.redirect` with `path: "/"`, `sameSite: "lax"`, and `secure` in production/HTTPS, and sanitized `next` against open redirects.
+- `src/app/auth/login/page.tsx`: Replaced `router.push("/workspace")` with `window.location.assign(targetPath)` honoring `?next=` to bypass stale unauthenticated Router Cache redirects.
+- `src/proxy.ts`: Bypassed `updateSession()` on `/api/auth/*` and `/auth/callback`, forwarded refreshed cookies on all redirects, and redirected already-authenticated users on `/auth/login` or `/auth/register` to `/workspace`.
+- `src/app/api/auth/reset-password/route.ts`: Derived origin from `NEXT_PUBLIC_APP_URL?.trim() || new URL(request.url).origin` instead of falling back to `localhost:3000`.
+- Added `src/tests/proxy-session.test.ts` covering env resilience, cookie preservation, and protected-route redirects.
+
+#### Verification
+- `pnpm.cmd typecheck`: Passed.
+- `pnpm.cmd lint`: Passed (0 errors).
+- `pnpm.cmd test`: 32 test files passed, 1 skipped (`249 passed | 2 skipped`).
+- `pnpm.cmd build`: Passed (`next build`, 25 routes).
+
+---
 ## 8. Maintenance Rules
 
 - Add new sessions at the end.

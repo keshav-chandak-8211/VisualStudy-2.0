@@ -26,6 +26,11 @@ export interface SupabasePublicEnv {
   anonKey: string;
 }
 
+const supabasePublicEnvSchema = z.object({
+  NEXT_PUBLIC_SUPABASE_URL: z.string().url().optional().or(z.literal("")),
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(1).optional().or(z.literal("")),
+});
+
 /**
  * Returns true when both public Supabase environment variables are present
  * and pass schema validation.
@@ -37,10 +42,9 @@ export function isSupabaseConfigured(
     NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
   }
 ): boolean {
-  const result = publicEnvSchema.safeParse({
-    NEXT_PUBLIC_APP_URL: input.NEXT_PUBLIC_APP_URL || undefined,
-    NEXT_PUBLIC_SUPABASE_URL: input.NEXT_PUBLIC_SUPABASE_URL,
-    NEXT_PUBLIC_SUPABASE_ANON_KEY: input.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+  const result = supabasePublicEnvSchema.safeParse({
+    NEXT_PUBLIC_SUPABASE_URL: input.NEXT_PUBLIC_SUPABASE_URL?.trim(),
+    NEXT_PUBLIC_SUPABASE_ANON_KEY: input.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim(),
   });
 
   if (!result.success) {
@@ -61,7 +65,10 @@ export function getSupabasePublicEnv(
     NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
   }
 ): SupabasePublicEnv {
-  const parsed = parsePublicEnv(input);
+  const parsed = supabasePublicEnvSchema.parse({
+    NEXT_PUBLIC_SUPABASE_URL: input.NEXT_PUBLIC_SUPABASE_URL?.trim(),
+    NEXT_PUBLIC_SUPABASE_ANON_KEY: input.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim(),
+  });
 
   if (!parsed.NEXT_PUBLIC_SUPABASE_URL || !parsed.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
     throw new Error(
@@ -80,9 +87,9 @@ export function getSupabasePublicEnv(
  */
 export function parsePublicEnv(input: Record<string, string | undefined>): PublicEnv {
   return publicEnvSchema.parse({
-    NEXT_PUBLIC_APP_URL: input.NEXT_PUBLIC_APP_URL || undefined,
-    NEXT_PUBLIC_SUPABASE_URL: input.NEXT_PUBLIC_SUPABASE_URL,
-    NEXT_PUBLIC_SUPABASE_ANON_KEY: input.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+    NEXT_PUBLIC_APP_URL: input.NEXT_PUBLIC_APP_URL?.trim() || undefined,
+    NEXT_PUBLIC_SUPABASE_URL: input.NEXT_PUBLIC_SUPABASE_URL?.trim(),
+    NEXT_PUBLIC_SUPABASE_ANON_KEY: input.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim(),
   });
 }
 
