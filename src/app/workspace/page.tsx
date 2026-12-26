@@ -106,7 +106,7 @@ export default function WorkspacePage() {
     <AppShell
       contextLabel="Ch. 6 · Photosynthesis"
       headerActions={
-        <div className="flex items-center gap-2">
+        <div className="hidden items-center gap-2 sm:flex">
           <Link href="/upload">
             <Button variant="outline" size="sm">Upload PDF</Button>
           </Link>

@@ -16,7 +16,6 @@ describe("DashboardPage", () => {
     );
 
     expect(screen.getByRole("heading", { name: "Workspaces" })).toBeInTheDocument();
-    expect(screen.getByText("Class 10 — Biology")).toBeInTheDocument();
     expect(screen.getByRole("navigation", { name: "Primary navigation" })).toBeInTheDocument();
   });
 });

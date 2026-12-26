@@ -13,6 +13,7 @@ describe("Middleware protected routes", () => {
 
   it("allows auth routes without authentication", () => {
     expect(middlewareSrc).toContain("/auth/");
+    expect(middlewareSrc).toContain("/api/auth/");
   });
 
   it("allows public routes without authentication", () => {

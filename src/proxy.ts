@@ -6,6 +6,7 @@ export async function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
 
   if (pathname.startsWith("/auth/")) return response;
+  if (pathname.startsWith("/api/auth/")) return response;
 
   const publicRoutes = ["/", "/prototypes"];
   if (publicRoutes.includes(pathname)) return response;

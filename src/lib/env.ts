@@ -12,6 +12,7 @@ const serverEnvSchema = publicEnvSchema.extend({
   AI_PROVIDER: z.enum(["mock", "nvidia", "openai"]).default("mock"),
   AI_MODEL: z.string().optional().or(z.literal("")),
   NVIDIA_API_KEY: z.string().min(1).optional().or(z.literal("")),
+  OPENAI_API_KEY: z.string().min(1).optional().or(z.literal("")),
   AI_MAX_RETRIES: z.coerce.number().int().min(0).max(5).default(2),
   AI_REQUEST_TIMEOUT_MS: z.coerce.number().int().min(1000).max(120000).default(30000),
 });
@@ -102,6 +103,7 @@ export function parseServerEnv(input: Record<string, string | undefined>): Serve
     AI_PROVIDER: input.AI_PROVIDER || undefined,
     AI_MODEL: input.AI_MODEL,
     NVIDIA_API_KEY: input.NVIDIA_API_KEY,
+    OPENAI_API_KEY: input.OPENAI_API_KEY,
     AI_MAX_RETRIES: input.AI_MAX_RETRIES || undefined,
     AI_REQUEST_TIMEOUT_MS: input.AI_REQUEST_TIMEOUT_MS || undefined,
   });

@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
+import { Button } from "@/components/ui/button";
 
 interface NavItem {
   href: string;
@@ -27,6 +28,10 @@ interface AppShellProps {
 
 export function AppShell({ children, contextLabel, headerActions, inspector }: AppShellProps) {
   const pathname = usePathname();
+  async function logout() {
+    await fetch("/api/auth/logout", { method: "POST" }).catch(() => undefined);
+    window.location.replace("/auth/login");
+  }
 
   return (
     <div className="flex min-h-screen flex-col bg-[var(--vs-bg)] text-[var(--vs-text)]">
@@ -48,6 +53,11 @@ export function AppShell({ children, contextLabel, headerActions, inspector }: A
 
         <div className="flex shrink-0 items-center gap-2">
           {headerActions}
+          {pathname !== "/auth/login" && pathname !== "/auth/register" ? (
+            <Button variant="ghost" size="sm" onClick={logout}>
+              Logout
+            </Button>
+          ) : null}
           <ThemeToggle />
         </div>
       </header>
