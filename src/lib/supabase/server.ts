@@ -16,8 +16,11 @@ export async function createServerSupabaseClient() {
     throw new Error("createServerSupabaseClient must only be called on the server.");
   }
 
-  const { url, anonKey } = getSupabasePublicEnv();
+  // Read cookies first: during prerendering this request-time API bails the
+  // route to dynamic rendering before any env validation can fail the build
+  // when Supabase env vars are not present at build time (e.g. Vercel).
   const cookieStore = await cookies();
+  const { url, anonKey } = getSupabasePublicEnv();
 
   return createServerClient<Database>(url, anonKey, {
     cookies: {

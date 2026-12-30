@@ -9,6 +9,12 @@ vi.mock("@supabase/ssr", () => ({
   createServerClient: vi.fn(() => ({ client: true })),
 }));
 
+// createServerSupabaseClient reads cookies() before env validation (so
+// prerendering bails to dynamic), so provide a request-scope stub here.
+vi.mock("next/headers", () => ({
+  cookies: vi.fn(async () => ({ getAll: () => [], set: vi.fn() })),
+}));
+
 describe("Supabase client creation", () => {
   const savedUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const savedAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
