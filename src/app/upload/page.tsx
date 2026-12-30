@@ -70,7 +70,15 @@ export default function UploadPDF() {
         body: formData,
       });
 
-      const json = await response.json();
+      const rawBody = await response.text();
+      let json: { success?: boolean; error?: string; documentId?: string } = {};
+      try {
+        json = rawBody ? JSON.parse(rawBody) : {};
+      } catch {
+        throw new Error(
+          `Upload failed (HTTP ${response.status}). The server returned an unexpected response; please try again.`
+        );
+      }
 
       if (!response.ok || !json.success) {
         setError(json.error ?? "Upload failed.");

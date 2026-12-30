@@ -69,7 +69,7 @@ The implemented stack includes:
 - PostgreSQL
 - Supabase SQL migrations and RLS
 - Provider-agnostic AI service layer with Zod and mock provider
-- pdf-parse
+- pdfjs-dist (legacy Node build)
 - Vitest
 - React Testing Library
 - Next.js production build

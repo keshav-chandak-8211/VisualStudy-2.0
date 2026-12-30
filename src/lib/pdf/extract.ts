@@ -1,4 +1,7 @@
-import { PDFParse } from "pdf-parse";
+// Use the legacy pdfjs-dist build: the modern build requires browser APIs
+// (DOMMatrix) that do not exist in the Node.js serverless runtime and throws
+// "DOMMatrix is not defined" at module load there.
+import { getDocument, GlobalWorkerOptions } from "pdfjs-dist/legacy/build/pdf.mjs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
@@ -36,35 +39,51 @@ export interface ExtractionResult {
  * readable PDF.
  */
 export async function extractPdfText(buffer: Buffer | Uint8Array): Promise<ExtractionResult> {
-  PDFParse.setWorker(
-    pathToFileURL(path.join(
+  GlobalWorkerOptions.workerSrc = pathToFileURL(
+    path.join(
       process.cwd(),
       "node_modules",
-      "pdf-parse",
-      "dist",
-      "pdf-parse",
-      "esm",
+      "pdfjs-dist",
+      "legacy",
+      "build",
       "pdf.worker.mjs",
-    )).href,
-  );
-  const pdf = new PDFParse({ data: buffer });
-  const result = await pdf.getText();
+    ),
+  ).href;
 
-  const pages: ExtractedPage[] = (result.pages ?? []).map((page) => ({
-    pageNumber: page.num,
-    text: page.text ?? "",
-    charCount: (page.text ?? "").length,
-  }));
+  // pdfjs-dist rejects Node Buffer instances; it requires a plain Uint8Array.
+  const data =
+    buffer.constructor === Uint8Array ? buffer : Uint8Array.from(buffer);
+  const pdf = await getDocument({ data }).promise;
 
-  const fullText = pages.map((p) => `[page ${p.pageNumber}]\n${p.text}`).join("\n\n");
+  try {
+    const pages: ExtractedPage[] = [];
 
-  pdf.destroy();
+    for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
+      const page = await pdf.getPage(pageNumber);
+      const content = await page.getTextContent();
 
-  return {
-    pageCount: pages.length,
-    pages,
-    fullText,
-  };
+      let text = "";
+      for (const item of content.items) {
+        if (!("str" in item)) continue;
+        text += item.str;
+        text += item.hasEOL ? "\n" : " ";
+      }
+      text = text.replace(/[ \t]+\n/g, "\n").trim();
+
+      pages.push({ pageNumber, text, charCount: text.length });
+      page.cleanup();
+    }
+
+    const fullText = pages.map((p) => `[page ${p.pageNumber}]\n${p.text}`).join("\n\n");
+
+    return {
+      pageCount: pages.length,
+      pages,
+      fullText,
+    };
+  } finally {
+    await pdf.destroy();
+  }
 }
 
 /**
